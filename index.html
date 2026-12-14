@@ -6,8 +6,10 @@
 <title>Project 1beria — Play Combat Online again</title>
 <meta name="description" content="DeadDev and Tornike are working with the community to bring back Combat Online, Combat Online 2 and Combat Reloaded after NadGames closed.">
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="menu.css?v=4">
-<script defer src="menu.js?v=3"></script>
+<link rel="stylesheet" href="menu.css?v=5">
+<script defer src="menu.js?v=4"></script>
+<script defer src="nostr.js"></script>
+<script defer src="stats.js?v=1"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -25,6 +27,8 @@
 <a role="tab" href="#combat-online-2">Combat Online 2</a>
 <a role="tab" href="#combat-reloaded">Combat Reloaded</a>
 <a role="tab" href="#combat-online-16">Combat Online 1.6</a>
+<a role="tab" href="#ranking">Ranking</a>
+<a role="tab" href="#maps"><span data-es="Mapas">Maps</span></a>
 <a role="tab" href="#media"><span data-es="Galería">Media</span></a>
 <a role="tab" href="#proyecto"><span data-es="El proyecto">The project</span></a>
 </div></nav>
@@ -64,6 +68,40 @@
 <p><span data-es="Los mapas de la comunidad y los datos de las cuentas se guardaban en los servidores de NadGames. Con el cierre perdimos el acceso a esos datos. Es el principal obstáculo para recuperar los juegos tal y como los recordamos.">NadGames stored community maps and player accounts on its servers. When the servers shut down, we lost access to that data. Getting it back is the biggest challenge in restoring the games as we remember them.</span></p>
 <p><span data-es="Estamos esperando a que el desarrollador original pueda facilitarnos esos datos. Mientras tanto, ya puedes jugar a Combat Online desde cero.">We’re waiting for the original developer to share the data with us. In the meantime, you can start fresh in Combat Online.</span></p></div>
 <div><h3><span data-es="Equipo">Team</span></h3><p><span data-es="DeadDev y Tornike desarrollan Project 1beria con el apoyo de la comunidad.">DeadDev and Tornike develop Project 1beria with help from the community.</span></p></div></section>
+<section id="ranking" hidden><h2>Ranking</h2>
+<div class="boards">
+<div class="board">
+<h3><span data-es="Mejores jugadores">Top players</span></h3>
+<p class="note"><span data-es="Puntos de las partidas de Combat Online con cuenta de Project 1beria.">Points earned in Combat Online with a Project 1beria account.</span></p>
+<form class="search" id="player-search" role="search"><label class="sr" for="player-name"><span data-es="Buscar jugador">Find a player</span></label>
+<input id="player-name" name="name" type="search" autocomplete="off" maxlength="40" placeholder="Find a player" data-placeholder-es="Buscar jugador">
+<button type="submit"><span data-es="Buscar">Search</span></button></form>
+<table><thead><tr><th>#</th><th><span data-es="Jugador">Player</span></th><th><span data-es="País">Country</span></th><th><span data-es="Puntos">Points</span></th></tr></thead><tbody id="players"></tbody></table>
+<p class="status" id="players-status" aria-live="polite"></p>
+<button type="button" class="more" id="players-more"><span data-es="Ver más">Show more</span></button>
+</div>
+<div class="board">
+<h3><span data-es="Cazadores de zombis">Zombie hunters</span></h3>
+<p class="note"><span data-es="Zombis eliminados en Combat Online 1.6 por jugadores con la sesión iniciada.">Zombies killed in Combat Online 1.6 by players who are logged in.</span></p>
+<form class="search" id="zombie-search" role="search"><label class="sr" for="zombie-name"><span data-es="Buscar jugador">Find a player</span></label>
+<input id="zombie-name" name="name" type="search" autocomplete="off" maxlength="40" placeholder="Find a player" data-placeholder-es="Buscar jugador">
+<button type="submit"><span data-es="Buscar">Search</span></button></form>
+<table><thead><tr><th>#</th><th><span data-es="Jugador">Player</span></th><th><span data-es="Zombis">Zombies</span></th></tr></thead><tbody id="zombies"></tbody></table>
+<p class="status" id="zombies-status" aria-live="polite"></p>
+</div>
+</div></section>
+<section id="maps" hidden><h2><span data-es="Mapas">Maps</span></h2>
+<form class="search wide" id="map-search" role="search">
+<label class="sr" for="map-name"><span data-es="Buscar mapa">Find a map</span></label>
+<input id="map-name" name="name" type="search" autocomplete="off" maxlength="60" placeholder="Map name" data-placeholder-es="Nombre del mapa">
+<label class="sr" for="map-source"><span data-es="Juego">Game</span></label>
+<select id="map-source" name="source"><option value="community">Combat Online</option><option value="cs">Combat Online 1.6</option></select>
+<button type="submit"><span data-es="Buscar">Search</span></button></form>
+<p class="note" id="maps-note"></p>
+<div class="maps" id="map-list"></div>
+<p class="status" id="maps-status" aria-live="polite"></p>
+<button type="button" class="more" id="maps-more"><span data-es="Ver más">Show more</span></button>
+</section>
 <section id="media" hidden><h2><span data-es="Galería">Media</span></h2>
 <div class="gallery"><button type="button"><img loading="lazy" src="czech-village.jpg" alt=""><span>Combat Online<small>Czech Village</small></span></button>
 <button type="button"><img loading="lazy" src="combat-maps.jpg" alt=""><span>Combat Online<small><span data-es="Catálogo de mapas">Map browser</span></small></span></button>

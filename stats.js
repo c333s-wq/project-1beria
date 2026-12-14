@@ -1,0 +1,207 @@
+// Ranking and Maps tabs.
+//  - Top players and the player search: the Combat Online server's ranking
+//    (play.puup.si bl_Ranking.php: rank|id|role|country|name|points|flag, 7 a page).
+//  - Zombie hunters: notes the Combat Online 1.6 game publishes on public Nostr relays when a
+//    logged-in player kills zombies (kind 30078, tag co-zombie-kills, {name, kills}); one per
+//    player and browser, the newest kept, added up by name here.
+//  - Maps: the server's community maps (bl_GetMapList2.php, 9 a page) or the Combat Online 1.6
+//    catalogue (Hugging Face dataset).
+const API = 'https://play.puup.si/PHP/Combat5/'
+const PACKS = 'https://huggingface.co/datasets/deaddev3/combat-online-packs/resolve/main/'
+const ZOMBIE_TAG = 'co-zombie-kills'
+const RELAYS = ['wss://relay.nostr.net', 'wss://nos.lol', 'wss://nostr.mom', 'wss://offchain.pub', 'wss://relay.primal.net', 'wss://relay.snort.social']
+const $ = selector => document.querySelector(selector)
+const spanish = () => document.documentElement.lang === 'es'
+const say = (en, es) => spanish() ? es : en
+
+async function post(file, fields) {
+  const response = await fetch(API + file, {method: 'POST', body: new URLSearchParams(fields)})
+  if (!response.ok) throw Error(response.status)
+  return response.text()
+}
+const rows = text => text.split('/').filter(Boolean).map(row => row.split('|'))
+function cell(row, text, className) {
+  const td = document.createElement('td')
+  td.textContent = text
+  if (className) td.className = className
+  row.append(td)
+}
+function status(id, text) { $(id).textContent = text }
+
+// Top players, or the players whose name has the search in it.
+const players = {offset: 0, search: '', busy: false}
+async function loadPlayers(reset) {
+  if (players.busy) return
+  players.busy = true
+  if (reset) { players.offset = 0; $('#players').replaceChildren() }
+  status('#players-status', say('Loading…', 'Cargando…'))
+  try {
+    const list = rows(await post('bl_Ranking.php', {offset: String(players.offset), search: players.search}))
+      .filter(r => r.length >= 6)
+    for (const r of list) {
+      const tr = document.createElement('tr')
+      cell(tr, r[0], 'rank'); cell(tr, r[4], 'name'); cell(tr, (r[3] || r[6] || '').toUpperCase(), 'flag'); cell(tr, r[5], 'num')
+      $('#players').append(tr)
+    }
+    players.offset += list.length
+    $('#players-more').hidden = list.length < 7
+    status('#players-status', !players.offset ? say('No players found.', 'No se ha encontrado ningún jugador.') : '')
+  } catch {
+    status('#players-status', say('The ranking could not be loaded. Try again later.', 'No se ha podido cargar el ranking. Inténtalo más tarde.'))
+  }
+  players.busy = false
+}
+$('#players-more').onclick = () => loadPlayers(false)
+$('#player-search').onsubmit = event => {
+  event.preventDefault()
+  players.search = $('#player-name').value.trim()
+  loadPlayers(true)
+}
+
+// Zombie hunters, from the relays: each relay's notes, checked, the newest of each player and
+// browser, then each name's browsers added up.
+let hunters = null
+function readRelay(url, seen) {
+  return new Promise(resolve => {
+    let ws
+    const done = () => { try { ws.close() } catch {} resolve() }
+    const timer = setTimeout(done, 6000)
+    try { ws = new WebSocket(url) } catch { clearTimeout(timer); return resolve() }
+    ws.onerror = () => { clearTimeout(timer); resolve() }
+    ws.onopen = () => ws.send(JSON.stringify(['REQ', 'zk', {kinds: [30078], '#t': [ZOMBIE_TAG], limit: 5000}]))
+    ws.onmessage = message => {
+      let data
+      try { data = JSON.parse(message.data) } catch { return }
+      if (data[0] === 'EOSE') { clearTimeout(timer); done() }
+      if (data[0] !== 'EVENT' || !data[2]) return
+      const event = data[2], d = event.tags?.find(t => t[0] === 'd')?.[1] || ''
+      const key = event.pubkey + '|' + d
+      if ((seen.get(key)?.created_at || 0) >= event.created_at) return
+      seen.set(key, event)
+    }
+  })
+}
+async function loadHunters() {
+  status('#zombies-status', say('Loading…', 'Cargando…'))
+  const seen = new Map()
+  await Promise.all(RELAYS.map(url => readRelay(url, seen)))
+  const totals = new Map()
+  for (const event of seen.values()) {
+    try {
+      if (window.nostrCrypto && !window.nostrCrypto.verifyEvent(event)) continue
+      const {name, kills} = JSON.parse(event.content)
+      const d = event.tags.find(t => t[0] === 'd')?.[1]
+      if (typeof name !== 'string' || !name.trim() || name.length > 40 || d !== ZOMBIE_TAG + ':' + name.toLowerCase()) continue
+      if (!Number.isSafeInteger(kills) || kills < 1 || kills > 10000000) continue
+      const entry = totals.get(name.toLowerCase()) || {name, kills: 0}
+      entry.kills += kills
+      totals.set(name.toLowerCase(), entry)
+    } catch {}
+  }
+  hunters = [...totals.values()].sort((a, b) => b.kills - a.kills).map((entry, i) => ({...entry, rank: i + 1}))
+  showHunters()
+}
+function showHunters() {
+  if (!hunters) return
+  const search = $('#zombie-name').value.trim().toLowerCase()
+  const list = (search ? hunters.filter(h => h.name.toLowerCase().includes(search)) : hunters).slice(0, 50)
+  $('#zombies').replaceChildren(...list.map(h => {
+    const tr = document.createElement('tr')
+    cell(tr, h.rank, 'rank'); cell(tr, h.name, 'name'); cell(tr, h.kills.toLocaleString(), 'num')
+    return tr
+  }))
+  status('#zombies-status', list.length ? '' : hunters.length ? say('No players found.', 'No se ha encontrado ningún jugador.')
+    : say('Nobody has hunted zombies yet. Log in and play a zombie map in Combat Online 1.6!',
+      'Aún nadie ha cazado zombis. ¡Inicia sesión y juega un mapa zombi en Combat Online 1.6!'))
+}
+$('#zombie-search').onsubmit = event => { event.preventDefault(); showHunters() }
+
+// Maps.
+const maps = {offset: 0, search: '', source: 'community', busy: false}
+let catalogue = null
+const MODES = {0: 'TDM', 1: 'DM'}
+function mapCard(name, author, mode, image) {
+  const card = document.createElement('article')
+  const img = document.createElement('img')
+  img.loading = 'lazy'; img.alt = ''; img.src = image
+  img.onerror = () => { img.removeAttribute('src'); img.classList.add('none') }
+  const body = document.createElement('div')
+  const title = document.createElement('strong')
+  title.textContent = name
+  const info = document.createElement('small')
+  info.textContent = [mode, author && say('by ', 'de ') + author].filter(Boolean).join(' · ')
+  body.append(title, info)
+  card.append(img, body)
+  return card
+}
+async function loadMaps(reset) {
+  if (maps.busy) return
+  maps.busy = true
+  if (reset) { maps.offset = 0; $('#map-list').replaceChildren() }
+  status('#maps-status', say('Loading…', 'Cargando…'))
+  try {
+    let cards = [], more = false
+    if (maps.source === 'community') {
+      const list = rows(await post('bl_GetMapList2.php', {mode: maps.search ? 'Popular' : 'Popular', offset: String(maps.offset), search: maps.search, gameMode: ''}))
+        .filter(r => r.length >= 10)
+      cards = list.map(r => mapCard(r[1], r[9], MODES[r[3]] || '', API + 'MapPreview/' + encodeURIComponent(r[8]) + '.jpg'))
+      maps.offset += list.length
+      more = list.length >= 9
+    } else {
+      if (!catalogue) {
+        const response = await fetch(PACKS + 'data/catalog.json')
+        if (!response.ok) throw Error(response.status)
+        catalogue = (await response.json()).maps
+      }
+      const search = maps.search.toLowerCase()
+      const list = catalogue.filter(m => m[1].toLowerCase().includes(search)).slice(maps.offset, maps.offset + 24)
+      cards = list.map(m => {
+        const author = String(m[3]).split('|')[9] || ''
+        const shard = String(Number(m[0]) % 100).padStart(2, '0')
+        return mapCard(m[1], author, m[2], PACKS + 'previews/' + shard + '/csmap-' + m[0] + '.jpg')
+      })
+      maps.offset += list.length
+      more = list.length >= 24
+    }
+    $('#map-list').append(...cards)
+    $('#maps-more').hidden = !more
+    status('#maps-status', !maps.offset ? say('No maps found.', 'No se ha encontrado ningún mapa.') : '')
+  } catch {
+    status('#maps-status', say('The maps could not be loaded. Try again later.', 'No se han podido cargar los mapas. Inténtalo más tarde.'))
+  }
+  maps.busy = false
+}
+function mapsNote() {
+  $('#maps-note').textContent = maps.source === 'community'
+    ? say('Maps made by players on the Combat Online server.', 'Mapas creados por los jugadores en el servidor de Combat Online.')
+    : say('More than 22,000 Counter-Strike 1.6 maps you can play in Combat Online 1.6.', 'Más de 22.000 mapas de Counter-Strike 1.6 para jugar en Combat Online 1.6.')
+}
+$('#maps-more').onclick = () => loadMaps(false)
+$('#map-search').onsubmit = event => {
+  event.preventDefault()
+  maps.search = $('#map-name').value.trim()
+  maps.source = $('#map-source').value
+  mapsNote()
+  loadMaps(true)
+}
+$('#map-source').onchange = () => $('#map-search').requestSubmit()
+
+// Placeholders follow the language; the lists load the first time their tab opens.
+function placeholders() {
+  for (const input of document.querySelectorAll('[data-placeholder-es]')) {
+    input.dataset.placeholderEn ||= input.placeholder
+    input.placeholder = spanish() ? input.dataset.placeholderEs : input.dataset.placeholderEn
+  }
+}
+$('#language').addEventListener('change', () => { placeholders(); mapsNote(); showHunters() })
+placeholders()
+mapsNote()
+let started = {ranking: false, maps: false}
+function start() {
+  if (location.hash === '#ranking' && !started.ranking) { started.ranking = true; loadPlayers(true); loadHunters() }
+  if (location.hash === '#maps' && !started.maps) { started.maps = true; loadMaps(true) }
+}
+addEventListener('hashchange', start)
+addEventListener('popstate', start)
+document.querySelectorAll('a[href="#ranking"],a[href="#maps"]').forEach(link => link.addEventListener('click', () => setTimeout(start)))
+start()
