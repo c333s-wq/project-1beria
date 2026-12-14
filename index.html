@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project 1beria — Play Combat Online again</title>
+<meta name="description" content="DeadDev and Tornike are working with the community to bring back Combat Online, Combat Online 2 and Combat Reloaded after NadGames closed.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="menu.css?v=3">
+<script defer src="menu.js?v=3"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+<symbol id="discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.32 4.37A19.9 19.9 0 0 0 15.44 3l-.62 1.28a18 18 0 0 0-5.64 0L8.56 3a20 20 0 0 0-4.88 1.37C.6 8.98-.24 13.47.13 17.9a20 20 0 0 0 6 3.02l1.22-2a13 13 0 0 1-1.91-.95l.46-.35a14.6 14.6 0 0 0 12.2 0l.46.35c-.62.38-1.25.68-1.91.95l1.22 2a20 20 0 0 0 6-3.02c.45-5.13-.96-9.58-3.55-13.53ZM8 15.4c-2.85 0-2.85-5 0-5s2.85 5 0 5Zm8 0c-2.85 0-2.85-5 0-5s2.85 5 0 5Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+</svg>
+<header><div class="wrap row">
+<a href="#inicio" class="brand"><i></i>Project <b>1beria</b></a>
+<select id="language" aria-label="Language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select>
+<a class="button" href="https://discord.gg/7jyukYGaV" target="_blank" rel="noopener"><svg><use href="#discord"/></svg>Discord<svg><use href="#arrow"/></svg></a>
+</div></header>
+<nav><div class="wrap" role="tablist" aria-label="Main menu">
+<a role="tab" href="#inicio"><span data-es="Inicio">Home</span></a>
+<a role="tab" href="#combat-online">Combat Online</a>
+<a role="tab" href="#combat-online-2">Combat Online 2</a>
+<a role="tab" href="#combat-reloaded">Combat Reloaded</a>
+<a role="tab" href="#combat-online-16">Combat Online 1.6</a>
+<a role="tab" href="#media"><span data-es="Galería">Media</span></a>
+<a role="tab" href="#proyecto"><span data-es="El proyecto">The project</span></a>
+</div></nav>
+<main class="wrap">
+<section id="inicio">
+<div class="intro">
+<h1>Project <span>1beria</span></h1>
+<p><span data-es="Tras el cierre de NadGames, nos hemos unido para volver a jugar a Combat Online, Combat Online 2 y Combat Reloaded.">When NadGames shut down, we came together to bring Combat Online, Combat Online 2 and Combat Reloaded back to the browser.</span></p>
+<div class="actions"><a class="button red" href="#combat-online"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 2 22 12 5 22Z"/></svg><span data-es="Jugar ahora">Play now</span></a>
+<a href="#proyecto" class="button"><span data-es="El proyecto">The project</span></a></div>
+</div><div class="emblem" aria-hidden="true"></div>
+</section>
+<section id="combat-online" class="game" hidden>
+<div class="row"><h2>Combat Online</h2><span class="online"><span data-es="Disponible">Online</span></span></div>
+<div class="screen"><iframe title="Combat Online" allow="fullscreen; autoplay; gamepad" allowfullscreen data-src="https://play.puup.si/"></iframe></div>
+<div class="row below"><a class="link" href="https://play.puup.si/" target="_blank" rel="noopener">https://play.puup.si/ <svg><use href="#arrow"/></svg></a><button type="button" class="full"><span data-es="Pantalla completa">Fullscreen</span></button></div>
+<p><span data-es="Esta versión funciona sin las cuentas ni los mapas originales. Si el juego no carga aquí, ábrelo desde el enlace directo.">This version runs without the original accounts and maps. If the game doesn’t load here, use the direct link above.</span></p>
+<p><span data-es="Servidor alternativo sin conexión · ">Backup server offline · </span><a href="https://corip.onrender.com/" target="_blank" rel="noopener">https://corip.onrender.com/</a></p>
+</section>
+<section id="combat-online-2" hidden><h2>Combat Online 2</h2>
+<h3><span data-es="Servidor público sin conexión">Public server offline</span></h3><p><span data-es="Ya tenemos una versión funcional de Combat Online 2. El servidor público sigue caído. Avisaremos en Discord cuando se pueda jugar aquí.">We have a working version of Combat Online 2, but the public server is offline. We’ll announce its return on Discord.</span></p>
+<a class="link" href="https://co2rip.onrender.com/" target="_blank" rel="noopener">https://co2rip.onrender.com/ <svg><use href="#arrow"/></svg></a></section>
+<section id="combat-reloaded" hidden><h2>Combat Reloaded</h2>
+<h3><span data-es="En recuperación">Restoration in progress</span></h3><p><span data-es="Trabajamos para que la comunidad vuelva a jugar a Combat Reloaded en el navegador. Aún no tenemos una versión pública.">We’re working to bring Combat Reloaded back to the browser. There’s no public build yet.</span></p>
+<a class="button red" href="#proyecto"><span data-es="Estado del proyecto">Project status</span></a></section>
+<section id="combat-online-16" class="game" hidden>
+<div class="row"><h2>Combat Online 1.6</h2><span class="online"><span data-es="Disponible">Online</span></span></div>
+<div class="screen"><iframe title="Combat Online 1.6" allow="fullscreen; autoplay; gamepad" allowfullscreen data-src="https://c333s-wq.github.io/co1.6/"></iframe></div>
+<div class="row below"><a class="link" href="https://c333s-wq.github.io/co1.6/" target="_blank" rel="noopener">https://c333s-wq.github.io/co1.6/ <svg><use href="#arrow"/></svg></a><button type="button" class="full"><span data-es="Pantalla completa">Fullscreen</span></button></div>
+<p><span data-es="Este mod de la comunidad combina Combat Online con mapas y mecánicas de Counter-Strike 1.6 e incluye modos de fútbol y zombis.">This community mod brings Counter-Strike 1.6 maps and mechanics to Combat Online, along with football and zombie modes.</span></p></section>
+<section id="proyecto" class="story" hidden>
+<div><h2><span data-es="El proyecto">The project</span></h2>
+<p><span data-es="NadGames nació en 2013 como un proyecto personal. Sus juegos multijugador de navegador reunieron a gente de todo el mundo que creaba mapas y se quedaba hasta tarde jugando en ellos.">NadGames started as a personal project in 2013. Its multiplayer browser games brought together players from around the world who built maps and stayed up late playing them.</span></p>
+<p><span data-es="Cuando NadGames cerró en 2026, pusimos en marcha Project 1beria para volver a encontrarnos en esos juegos y crear nuevas versiones.">When NadGames closed in 2026, we started Project 1beria to play those games together again and build new versions.</span></p>
+<a class="link" href="https://nadgames.com/" target="_blank" rel="noopener"><span data-es="Leer la despedida de NadGames ">Read the farewell from NadGames </span><svg><use href="#arrow"/></svg></a></div>
+<div><h3><span data-es="¿Qué pasó con los mapas y las cuentas?">What happened to the maps and accounts?</span></h3>
+<p><span data-es="Los mapas de la comunidad y los datos de las cuentas se guardaban en los servidores de NadGames. Con el cierre perdimos el acceso a esos datos. Es el principal obstáculo para recuperar los juegos tal y como los recordamos.">NadGames stored community maps and player accounts on its servers. When the servers shut down, we lost access to that data. Getting it back is the biggest challenge in restoring the games as we remember them.</span></p>
+<p><span data-es="Estamos esperando a que el desarrollador original pueda facilitarnos esos datos. Mientras tanto, ya puedes jugar a Combat Online desde cero.">We’re waiting for the original developer to share the data with us. In the meantime, you can start fresh in Combat Online.</span></p></div>
+<div><h3><span data-es="Equipo">Team</span></h3><p><span data-es="DeadDev y Tornike desarrollan Project 1beria con el apoyo de la comunidad.">DeadDev and Tornike develop Project 1beria with help from the community.</span></p></div></section>
+<section id="media" hidden><h2><span data-es="Galería">Media</span></h2>
+<div class="gallery"><button type="button"><img loading="lazy" src="czech-village.jpg" alt=""><span>Combat Online<small>Czech Village</small></span></button>
+<button type="button"><img loading="lazy" src="combat-maps.jpg" alt=""><span>Combat Online<small><span data-es="Catálogo de mapas">Map browser</span></small></span></button>
+<button type="button"><img loading="lazy" src="combat-servers.jpg" alt=""><span>Combat Online<small><span data-es="Selección de servidor">Server selection</span></small></span></button>
+<button type="button"><img loading="lazy" src="pool-day.jpg" alt=""><span>Combat Online 1.6<small>FY_POOL_DAY</small></span></button>
+<button type="button"><img loading="lazy" src="mod-maps.jpg" alt=""><span>Combat Online 1.6<small><span data-es="Catálogo de mapas">Map browser</span></small></span></button>
+<button type="button"><img loading="lazy" src="mod-servers.jpg" alt=""><span>Combat Online 1.6<small><span data-es="Selección de servidor">Server selection</span></small></span></button></div></section>
+</main>
+<dialog aria-labelledby="caption"><img alt=""><div class="row"><strong id="caption"></strong><button><span data-es="Cerrar">Close</span></button></div></dialog>
+<footer><div class="wrap row"><span>Project 1beria &nbsp; / &nbsp; DeadDev &amp; Tornike</span><a href="https://nadgames.com/" target="_blank" rel="noopener"><span data-es="En memoria de NadGames · 2013 – 2026">In memory of NadGames · 2013 – 2026</span></a></div></footer>
+</body></html>
