@@ -42,6 +42,8 @@ h1 span{display:block;color:var(--red)}
 p{font-size:17px;line-height:1.55;max-width:62ch;color:#bcbcc0;margin-top:16px}
 .intro p{max-width:26em;margin:28px 0 24px;text-wrap:pretty}
 .actions{gap:4px}
+.intro .actions{flex-wrap:wrap}
+@media(max-width:390px){.intro .actions .button{padding-inline:16px;gap:5px}}
 .actions .button{font-size:22px}
 h2{font:clamp(36px,4vw,62px)/1.12 Anton;transform:skew(-10deg);border-left:9px solid var(--red);padding-left:16px}
 h3{font:30px Barlow;margin-top:26px}
@@ -162,9 +164,12 @@ td.flag{color:#9a9aa0;font-size:14px}
 @media(max-width:600px){.search{flex-wrap:wrap}.search button{flex:1}}
 
 /* Public Puup profile */
-#players tr{cursor:pointer}
-#players .name button{clip-path:none;background:none;padding:2px 0;font:inherit;text-transform:none;text-align:left;overflow-wrap:anywhere}
-#players tr:hover .name button{color:#ff828c;text-decoration:underline}
+:is(#players,#zombies) tr{cursor:pointer}
+:is(#players,#zombies) .name button{clip-path:none;background:none;padding:2px 0;font:inherit;text-transform:none;text-align:left;overflow-wrap:anywhere}
+:is(#players,#zombies) tr:hover .name button{color:#ff828c;text-decoration:underline}
+#hunter-card{margin-top:16px;border-left:3px solid var(--red);background:#222226;padding:12px 16px}
+#hunter-card strong{font:15px Barlow;color:#ccc}
+#hunter-count{font:25px Barlow;margin-top:3px}
 #profile{width:min(540px,94vw);max-height:92dvh;background:#161619;border:1px solid #36363c;border-top:4px solid var(--red)}
 #profile>.row{background:#0e0e10;padding:10px 16px;color:#ccc}
 .profile-body{padding:clamp(16px,4vw,30px)}
@@ -174,9 +179,6 @@ td.flag{color:#9a9aa0;font-size:14px}
 #profile-stats dt{font:16px Barlow;text-transform:uppercase;color:#bcbcc0}
 #profile-stats dd{margin:2px 0;font:23px Barlow;overflow-wrap:anywhere}
 #profile-stats div:nth-child(-n+2) dd{font:32px Anton;color:#ff727d}
-.puup-login{border-top:1px solid #38383d;margin-top:22px;padding-top:20px}
-.puup-login .button{font-size:18px;padding:12px 25px}
-.puup-login .link{margin-top:10px;font-size:14px}
 #account svg{display:block}
 @media(max-width:620px){
  header .row{flex-wrap:wrap;height:auto;min-height:60px;padding:5px 0}
@@ -184,7 +186,7 @@ td.flag{color:#9a9aa0;font-size:14px}
  header .button[href*="discord"]{font-size:0;gap:0}
  header .button[href*="discord"] svg:first-child{display:block;font-size:17px}
  #account svg{display:none}
- #players td,#players th{padding-inline:5px}
+ :is(#players,#zombies) td,.boards th{padding-inline:5px}
  .boards,.board{min-width:0}
 }
 @media(max-width:400px){

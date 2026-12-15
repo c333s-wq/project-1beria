@@ -6,10 +6,11 @@
 <title>Project 1beria — Play Combat Online again</title>
 <meta name="description" content="DeadDev and Tornike are working with the community to bring back Combat Online, Combat Online 2 and Combat Reloaded after NadGames closed.">
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="menu.css?v=6">
+<link rel="stylesheet" href="menu.css?v=9">
 <script defer src="menu.js?v=4"></script>
 <script defer src="nostr.js"></script>
-<script defer src="stats.js?v=2"></script>
+<script defer src="stats.js?v=4"></script>
+<script defer src="puup-window.js"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -39,7 +40,8 @@
 <h1>Project <span>1beria</span></h1>
 <p><span data-es="Tras el cierre de NadGames, nos hemos unido para volver a jugar a Combat Online, Combat Online 2 y Combat Reloaded.">When NadGames shut down, we came together to bring Combat Online, Combat Online 2 and Combat Reloaded back to the browser.</span></p>
 <div class="actions"><a class="button red" href="#combat-online"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 2 22 12 5 22Z"/></svg><span data-es="Jugar ahora">Play now</span></a>
-<a href="#proyecto" class="button"><span data-es="El proyecto">The project</span></a></div>
+<button type="button" class="button" data-puup><span data-es="Iniciar sesión">Sign in</span></button></div>
+<p class="note" role="status" id="puup-status" hidden></p>
 </div><div class="emblem" aria-hidden="true"></div>
 </section>
 <section id="combat-online" class="game" hidden>
@@ -122,16 +124,20 @@
 <h2 id="profile-title"></h2>
 <p class="note" id="profile-status" role="status"></p>
 <dl id="profile-stats" hidden></dl>
+<div id="hunter-card" hidden>
+<strong>COMBAT ONLINE 1.6 · ZOMBIE</strong>
+<div id="hunter-count"></div>
+<p class="note"><span data-es="Resultados comunitarios agrupados por alias. La identidad no está verificada." >Community results grouped by nickname. Identity is unverified.</span></p>
+</div>
 <button class="more" id="pin" hidden></button>
 <form class="search" id="profile-find" role="search">
 <label class="sr" for="profile-name"><span data-es="Alias en Puup">Puup nickname</span></label>
 <input id="profile-name" type="search" maxlength="40" required autocomplete="off" placeholder="Puup nickname" data-placeholder-es="Alias en Puup">
 <button><span data-es="Buscar">Search</span></button>
 </form>
-<div class="puup-login">
-<a href="#combat-online" class="button red" id="puup-play"><span data-es="Iniciar sesión en el juego">Sign in inside the game</span></a>
-<p class="note"><span data-es="Tu sesión y tus datos privados se quedan en el juego de Puup. Aquí puedes consultar y guardar un perfil público en este navegador.">Your session and private data stay in the Puup game. You can view and save a public profile in this browser.</span></p>
-<a class="link" href="https://play.puup.si/" target="_blank" rel="noopener">play.puup.si ↗</a>
-</div></div></dialog>
+<button id="profile-ranking" class="more"><span data-es="Ver resultados en el ranking">View ranking results</span></button>
+<button type="button" class="more red" data-puup><span data-es="Iniciar sesión en Puup">Sign in to Puup</span></button>
+<p class="note" role="status" id="puup-profile-status" hidden></p>
+</div></dialog>
 <footer><div class="wrap row"><span>Project 1beria &nbsp; / &nbsp; DeadDev &amp; Tornike</span><a href="https://nadgames.com/" target="_blank" rel="noopener"><span data-es="En memoria de NadGames · 2013 – 2026">In memory of NadGames · 2013 – 2026</span></a></div></footer>
 </body></html>

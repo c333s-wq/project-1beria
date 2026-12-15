@@ -48,9 +48,19 @@ function pinLabel() {
     ? say('Remove saved profile', 'Quitar perfil guardado')
     : say('Save profile here', 'Guardar perfil aquí')
 }
-function renderPlayer(r, message = '') {
+function showHunterStats(hunter) {
+  $('#hunter-card').hidden = !hunter
+  if (!hunter) return
+  const kills = hunter.kills.toLocaleString(spanish() ? 'es-ES' : 'en-US')
+  status('#hunter-count', '#' + hunter.rank + '  ·  ' + kills + say(' zombie kills', ' zombis eliminados'))
+}
+function matchingHunter(name) {
+  return hunters?.find(h => h.name.trim().toLowerCase() === name.trim().toLowerCase())
+}
+function renderPlayer(r, message = '', hunter = r && matchingHunter(r[4])) {
   selectedPlayer = r
-  status('#profile-title', r ? r[4] : say('Player profile', 'Perfil de jugador'))
+  showHunterStats(hunter)
+  status('#profile-title', r?.[4] || hunter?.name || say('Player profile', 'Perfil de jugador'))
   status('#profile-status', message || say('Public profile', 'Perfil público'))
   const list = $('#profile-stats')
   list.replaceChildren()
@@ -74,13 +84,26 @@ function renderPlayer(r, message = '') {
   }
   pinLabel()
 }
-function openProfile(row) {
+function openProfile(row, hunter) {
   const request = ++profileRequest
   const saved = savedPlayer()
   $('#profile-name').value = ''
   renderPlayer(row, !row ? (saved ? say('Updating…', 'Actualizando…') : say('Find your nickname in the ranking.', 'Busca tu alias en el ranking.')) : '')
   profile.showModal()
   profile.scrollTop = 0
+  if (hunter) {
+    const name = hunter.name.trim()
+    $('#profile-name').value = name
+    renderPlayer(null, say('Looking up Puup profile…', 'Buscando perfil en Puup…'), hunter)
+    findAlias(name).then(match => {
+      if (request !== profileRequest) return
+      renderPlayer(match, match ? say('Same nickname on Puup', 'Mismo alias en Puup')
+        : say('No unique Puup match found.', 'No se encontró una coincidencia única en Puup.'), hunter)
+    }).catch(() => {
+      if (request === profileRequest) renderPlayer(null, say('Puup is unavailable.', 'Puup no está disponible.'), hunter)
+    })
+    return
+  }
   if (!row && saved) ranking(saved.name).then(list => {
     if (request !== profileRequest) return
     const result = list.find(r => r[1] === saved.id)
@@ -89,6 +112,24 @@ function openProfile(row) {
   }).catch(() => {
     if (request === profileRequest) renderPlayer(null, say('Puup is unavailable.', 'Puup no está disponible.'))
   })
+}
+async function findAlias(name) {
+  const matches = new Map()
+  for (let offset = 0; offset < 35; offset += 7) {
+    const list = await ranking(name, offset)
+    for (const r of list) {
+      if (r[4].trim().toLowerCase() === name.toLowerCase()) matches.set(r[1], r)
+    }
+    if (list.length < 7 || matches.size > 1) break
+  }
+  if (matches.size === 1) return matches.values().next().value
+}
+function playerLink(tr, open) {
+  const link = document.createElement('button')
+  link.textContent = tr.cells[1].textContent
+  link.setAttribute('aria-haspopup', 'dialog')
+  tr.cells[1].replaceChildren(link)
+  tr.onclick = open
 }
 $('#account').onclick = () => openProfile()
 $('#pin').onclick = () => {
@@ -103,11 +144,23 @@ $('#pin').onclick = () => {
 }
 $('#profile-close').onclick = () => profile.close()
 profile.onclose = () => { profileRequest++ }
-$('#puup-play').addEventListener('click', () => profile.close())
-$('#profile-find').onsubmit = event => {
+$('#profile-find').onsubmit = async event => {
   event.preventDefault()
   const term = $('#profile-name').value.trim()
   if (!term) return
+  const request = ++profileRequest
+  renderPlayer(null, say('Looking up Puup profile…', 'Buscando perfil en Puup…'))
+  try {
+    const match = await findAlias(term)
+    if (request !== profileRequest) return
+    if (match) renderPlayer(match)
+    else renderPlayer(null, say('No exact match. Try the ranking.', 'Sin coincidencia exacta. Consulta el ranking.'))
+  } catch {
+    if (request === profileRequest) renderPlayer(null, say('Puup is unavailable.', 'Puup no está disponible.'))
+  }
+}
+$('#profile-ranking').onclick = () => {
+  const term = $('#profile-name').value.trim() || selectedPlayer?.[4] || ''
   profile.close()
   $('#player-name').value = term
   const active = location.hash === '#ranking'
@@ -129,11 +182,7 @@ async function loadPlayers(reset) {
     for (const r of list) {
       const tr = document.createElement('tr')
       cell(tr, r[0], 'rank'); cell(tr, r[4], 'name'); cell(tr, (r[3] || r[6] || '').toUpperCase(), 'flag'); cell(tr, r[5], 'num')
-      const link = document.createElement('button')
-      link.textContent = r[4]
-      link.setAttribute('aria-haspopup', 'dialog')
-      tr.cells[1].replaceChildren(link)
-      tr.onclick = () => openProfile(r)
+      playerLink(tr, () => openProfile(r))
       $('#players').append(tr)
     }
     players.offset += list.length
@@ -194,6 +243,7 @@ async function loadHunters() {
     } catch {}
   }
   hunters = [...totals.values()].sort((a, b) => b.kills - a.kills).map((entry, i) => ({...entry, rank: i + 1}))
+  if (profile.open && selectedPlayer) showHunterStats(matchingHunter(selectedPlayer[4]))
   showHunters()
 }
 function showHunters() {
@@ -203,6 +253,7 @@ function showHunters() {
   $('#zombies').replaceChildren(...list.map(h => {
     const tr = document.createElement('tr')
     cell(tr, h.rank, 'rank'); cell(tr, h.name, 'name'); cell(tr, h.kills.toLocaleString(), 'num')
+    playerLink(tr, () => openProfile(null, h))
     return tr
   }))
   status('#zombies-status', list.length ? '' : hunters.length ? say('No players found.', 'No se ha encontrado ningún jugador.')
