@@ -1,6 +1,9 @@
 (() => {
-  const popupPage = new URL('puup.html', location.href)
-  let popup, monitor
+  // Configure the provider's standalone sign-in page, never the game or a POST endpoint.
+  const signInPage = ''
+  const popupPage = signInPage ? new URL(signInPage) : null
+  const enabled = popupPage?.origin === 'https://play.puup.si' && popupPage.pathname !== '/'
+  let popup, monitor, lookup = 0
   const feedback = text => {
     for (const id of ['puup-status', 'puup-profile-status']) {
       const el = document.getElementById(id)
@@ -10,16 +13,15 @@
   }
   function launch() {
     if (popup && !popup.closed) { popup.focus(); return }
-    const lang = document.documentElement.lang
-    popupPage.searchParams.set('lang', lang)
-    const width = Math.min(960, screen.availWidth)
-    const height = Math.min(640, screen.availHeight)
+    if (!enabled) return
+    const width = Math.min(460, screen.availWidth)
+    const height = Math.min(560, screen.availHeight)
     popup = window.open(popupPage.href, '_blank', 'popup,width=' + width + ',height=' + height)
     if (!popup) {
       feedback(say('Allow pop-ups to open Puup.', 'Permite las ventanas emergentes para abrir Puup.'))
       return
     }
-    feedback(say('In Puup, select LOGIN below PLAY NOW.', 'En Puup, pulsa LOGIN debajo de PLAY NOW.'))
+    feedback(say('Continue in Puup.', 'Continúa en Puup.'))
     clearInterval(monitor)
     monitor = setInterval(() => {
       if (popup.closed) {
@@ -29,25 +31,39 @@
       }
     }, 500)
   }
-  document.querySelectorAll('[data-puup]').forEach(button => button.onclick = launch)
+  document.querySelectorAll('[data-puup]').forEach(button => {
+    button.hidden = !enabled || location.origin === 'null'
+    button.onclick = launch
+  })
 
-  // Only a cooperating Puup frame may announce a public nickname.
+  // Only the active popup or the visible embedded game may announce a nickname.
   // A message is never a credential or permission to access private data.
   addEventListener('message', async event => {
-    if (!popup || popup.closed || location.origin === 'null' ||
-        event.origin !== location.origin || event.source !== popup) return
+    if (!event.source || location.origin === 'null') return
+    const fromPopup = popup && !popup.closed && event.origin === popupPage.origin && event.source === popup
+    const frame = document.querySelector('.game:not([hidden]) iframe')
+    const fromGame = frame && frame.contentWindow === event.source &&
+      frame.hasAttribute('src') && frame.src === frame.dataset.src &&
+      ['https://play.puup.si/', 'https://c333s-wq.github.io/co1.6/'].includes(frame.src) &&
+      event.origin === new URL(frame.src).origin
+    if (!fromPopup && !fromGame) return
     const data = event.data
     if (data?.type !== 'puup:public-profile' || typeof data.name !== 'string') return
     const name = data.name.trim()
     if (!name || name.length > 40 || /[\x00-\x1f]/.test(name)) return
-    const sender = popup
+    const sender = event.source
+    const request = ++lookup
+    const current = () => request === lookup && (fromPopup
+      ? sender === popup && !sender.closed
+      : frame.contentWindow === sender && !frame.closest('.game').hidden)
     try {
       const match = await findAlias(name)
-      if (sender !== popup || sender.closed) return
+      if (!current()) return
       if (match) {
-        if (profile.open) renderPlayer(match)
+        if (profile.open) { profileRequest++; renderPlayer(match) }
         else openProfile(match)
+        if (fromPopup) sender.close()
       } else feedback(say('No exact public profile found.', 'No se encontró el perfil público exacto.'))
-    } catch { feedback(say('Ranking unavailable.', 'Ranking no disponible.')) }
+    } catch { if (current()) feedback(say('Ranking unavailable.', 'Ranking no disponible.')) }
   })
 })()
