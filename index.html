@@ -6,10 +6,10 @@
 <title>Project 1beria — Play Combat Online again</title>
 <meta name="description" content="DeadDev and Tornike are working with the community to bring back Combat Online, Combat Online 2 and Combat Reloaded after NadGames closed.">
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="menu.css?v=5">
+<link rel="stylesheet" href="menu.css?v=6">
 <script defer src="menu.js?v=4"></script>
 <script defer src="nostr.js"></script>
-<script defer src="stats.js?v=1"></script>
+<script defer src="stats.js?v=2"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -19,6 +19,7 @@
 <header><div class="wrap row">
 <a href="#inicio" class="brand"><i></i>Project <b>1beria</b></a>
 <select id="language" aria-label="Language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select>
+<button id="account" class="button red" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 6 0 0 1 16 0v3"/></svg><span data-es="Perfil">Profile</span></button>
 <a class="button" href="https://discord.gg/7jyukYGaV" target="_blank" rel="noopener"><svg><use href="#discord"/></svg>Discord<svg><use href="#arrow"/></svg></a>
 </div></header>
 <nav><div class="wrap" role="tablist" aria-label="Main menu">
@@ -76,7 +77,7 @@
 <div class="boards">
 <div class="board">
 <h3><span data-es="Mejores jugadores">Top players</span></h3>
-<p class="note"><span data-es="Puntos de las partidas de Combat Online con cuenta de Project 1beria.">Points earned in Combat Online with a Project 1beria account.</span></p>
+<p class="note"><span data-es="Ranking de Puup. Pulsa un jugador para ver su perfil público.">Puup leaderboard. Select a player to view their public profile.</span></p>
 <form class="search" id="player-search" role="search"><label class="sr" for="player-name"><span data-es="Buscar jugador">Find a player</span></label>
 <input id="player-name" name="name" type="search" autocomplete="off" maxlength="40" placeholder="Find a player" data-placeholder-es="Buscar jugador">
 <button type="submit"><span data-es="Buscar">Search</span></button></form>
@@ -115,5 +116,22 @@
 <button type="button"><img loading="lazy" src="mod-servers.jpg" alt=""><span>Combat Online 1.6<small><span data-es="Selección de servidor">Server selection</span></small></span></button></div></section>
 </main>
 <dialog aria-labelledby="caption"><img alt=""><div class="row"><strong id="caption"></strong><button><span data-es="Cerrar">Close</span></button></div></dialog>
+<dialog id="profile" aria-labelledby="profile-title">
+<div class="row"><strong>COMBAT ONLINE &nbsp; / &nbsp; PUUP</strong><button id="profile-close"><span data-es="Cerrar">Close</span> ×</button></div>
+<div class="profile-body">
+<h2 id="profile-title"></h2>
+<p class="note" id="profile-status" role="status"></p>
+<dl id="profile-stats" hidden></dl>
+<button class="more" id="pin" hidden></button>
+<form class="search" id="profile-find" role="search">
+<label class="sr" for="profile-name"><span data-es="Alias en Puup">Puup nickname</span></label>
+<input id="profile-name" type="search" maxlength="40" required autocomplete="off" placeholder="Puup nickname" data-placeholder-es="Alias en Puup">
+<button><span data-es="Buscar">Search</span></button>
+</form>
+<div class="puup-login">
+<a href="#combat-online" class="button red" id="puup-play"><span data-es="Iniciar sesión en el juego">Sign in inside the game</span></a>
+<p class="note"><span data-es="Tu sesión y tus datos privados se quedan en el juego de Puup. Aquí puedes consultar y guardar un perfil público en este navegador.">Your session and private data stay in the Puup game. You can view and save a public profile in this browser.</span></p>
+<a class="link" href="https://play.puup.si/" target="_blank" rel="noopener">play.puup.si ↗</a>
+</div></div></dialog>
 <footer><div class="wrap row"><span>Project 1beria &nbsp; / &nbsp; DeadDev &amp; Tornike</span><a href="https://nadgames.com/" target="_blank" rel="noopener"><span data-es="En memoria de NadGames · 2013 – 2026">In memory of NadGames · 2013 – 2026</span></a></div></footer>
 </body></html>

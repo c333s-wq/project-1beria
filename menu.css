@@ -160,3 +160,36 @@ td.flag{color:#9a9aa0;font-size:14px}
 .maps small{display:block;color:#a8a8ad;font-size:14px;margin-top:3px}
 @media(max-width:900px){.boards{grid-template-columns:1fr}}
 @media(max-width:600px){.search{flex-wrap:wrap}.search button{flex:1}}
+
+/* Public Puup profile */
+#players tr{cursor:pointer}
+#players .name button{clip-path:none;background:none;padding:2px 0;font:inherit;text-transform:none;text-align:left;overflow-wrap:anywhere}
+#players tr:hover .name button{color:#ff828c;text-decoration:underline}
+#profile{width:min(540px,94vw);max-height:92dvh;background:#161619;border:1px solid #36363c;border-top:4px solid var(--red)}
+#profile>.row{background:#0e0e10;padding:10px 16px;color:#ccc}
+.profile-body{padding:clamp(16px,4vw,30px)}
+#profile-title{overflow-wrap:anywhere;font-size:clamp(29px,6vw,46px);text-transform:none}
+#profile-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0 0}
+#profile-stats div{border-top:1px solid #44444a;padding-top:8px}
+#profile-stats dt{font:16px Barlow;text-transform:uppercase;color:#bcbcc0}
+#profile-stats dd{margin:2px 0;font:23px Barlow;overflow-wrap:anywhere}
+#profile-stats div:nth-child(-n+2) dd{font:32px Anton;color:#ff727d}
+.puup-login{border-top:1px solid #38383d;margin-top:22px;padding-top:20px}
+.puup-login .button{font-size:18px;padding:12px 25px}
+.puup-login .link{margin-top:10px;font-size:14px}
+#account svg{display:block}
+@media(max-width:620px){
+ header .row{flex-wrap:wrap;height:auto;min-height:60px;padding:5px 0}
+ header .button{padding:9px 14px}
+ header .button[href*="discord"]{font-size:0;gap:0}
+ header .button[href*="discord"] svg:first-child{display:block;font-size:17px}
+ #account svg{display:none}
+ #players td,#players th{padding-inline:5px}
+ .boards,.board{min-width:0}
+}
+@media(max-width:400px){
+ header .button[href*="discord"]{padding-inline:9px;clip-path:none}
+ .brand{font-size:14px}
+ .brand i{width:24px;background-size:50px}
+}
+@media(max-width:345px){header .brand i{display:none}header .row{gap:2px}}

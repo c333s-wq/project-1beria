@@ -29,24 +29,119 @@ function cell(row, text, className) {
 function status(id, text) { $(id).textContent = text }
 
 // Top players, or the players whose name has the search in it.
-const players = {offset: 0, search: '', busy: false}
+const players = {offset: 0, search: '', busy: false, request: 0}
+async function ranking(search, offset = 0) {
+  const text = await post('bl_Ranking.php', {offset: String(offset), search})
+  return rows(text).filter(r => r.length >= 6 && /^\d+$/.test(r[1]) && r[4])
+}
+const profile = $('#profile')
+const savedKey = '1beria.puup.public-player'
+let selectedPlayer, profileRequest = 0
+function savedPlayer() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(savedKey))
+    if (typeof saved?.name === 'string' && typeof saved.id === 'string') return saved
+  } catch {}
+}
+function pinLabel() {
+  $('#pin').textContent = savedPlayer()?.id === selectedPlayer?.[1]
+    ? say('Remove saved profile', 'Quitar perfil guardado')
+    : say('Save profile here', 'Guardar perfil aquí')
+}
+function renderPlayer(r, message = '') {
+  selectedPlayer = r
+  status('#profile-title', r ? r[4] : say('Player profile', 'Perfil de jugador'))
+  status('#profile-status', message || say('Public profile', 'Perfil público'))
+  const list = $('#profile-stats')
+  list.replaceChildren()
+  list.hidden = $('#pin').hidden = !r
+  if (!r) return
+  const values = [
+    [say('Rank', 'Puesto'), '#' + r[0]],
+    [say('Points', 'Puntos'), r[5]],
+    ['ID', r[1]],
+    [say('Account', 'Cuenta'), r[2]],
+    [say('Country', 'País'), r[3]?.toUpperCase()],
+    [say('Flag', 'Bandera'), r[6]?.toUpperCase()]
+  ]
+  for (const [label, value] of values) {
+    const item = document.createElement('div')
+    const dt = document.createElement('dt'), dd = document.createElement('dd')
+    dt.textContent = label
+    dd.textContent = value || '—'
+    item.append(dt, dd)
+    list.append(item)
+  }
+  pinLabel()
+}
+function openProfile(row) {
+  const request = ++profileRequest
+  const saved = savedPlayer()
+  $('#profile-name').value = ''
+  renderPlayer(row, !row ? (saved ? say('Updating…', 'Actualizando…') : say('Find your nickname in the ranking.', 'Busca tu alias en el ranking.')) : '')
+  profile.showModal()
+  profile.scrollTop = 0
+  if (!row && saved) ranking(saved.name).then(list => {
+    if (request !== profileRequest) return
+    const result = list.find(r => r[1] === saved.id)
+    if (result) renderPlayer(result, say('Saved public profile', 'Perfil público guardado'))
+    else renderPlayer(null, say('Search again to update your saved profile.', 'Busca de nuevo para actualizar tu perfil guardado.'))
+  }).catch(() => {
+    if (request === profileRequest) renderPlayer(null, say('Puup is unavailable.', 'Puup no está disponible.'))
+  })
+}
+$('#account').onclick = () => openProfile()
+$('#pin').onclick = () => {
+  const [, id, , , name] = selectedPlayer
+  try {
+    const remove = savedPlayer()?.id === id
+    if (remove) localStorage.removeItem(savedKey)
+    else localStorage.setItem(savedKey, JSON.stringify({id, name}))
+    status('#profile-status', remove ? say('Removed from this browser.', 'Eliminado de este navegador.') : say('Saved in this browser.', 'Guardado en este navegador.'))
+    pinLabel()
+  } catch { status('#profile-status', say('Storage unavailable.', 'Almacenamiento no disponible.')) }
+}
+$('#profile-close').onclick = () => profile.close()
+profile.onclose = () => { profileRequest++ }
+$('#puup-play').addEventListener('click', () => profile.close())
+$('#profile-find').onsubmit = event => {
+  event.preventDefault()
+  const term = $('#profile-name').value.trim()
+  if (!term) return
+  profile.close()
+  $('#player-name').value = term
+  const active = location.hash === '#ranking'
+  players.search = term
+  if (!active) $('#tab-ranking').click()
+  if (started.ranking) loadPlayers(true)
+  $('#player-name').focus()
+}
 async function loadPlayers(reset) {
-  if (players.busy) return
+  if (players.busy && !reset) return
+  const request = ++players.request
   players.busy = true
+  $('#players-more').hidden = true
   if (reset) { players.offset = 0; $('#players').replaceChildren() }
   status('#players-status', say('Loading…', 'Cargando…'))
   try {
-    const list = rows(await post('bl_Ranking.php', {offset: String(players.offset), search: players.search}))
-      .filter(r => r.length >= 6)
+    const list = await ranking(players.search, players.offset)
+    if (request !== players.request) return
     for (const r of list) {
       const tr = document.createElement('tr')
       cell(tr, r[0], 'rank'); cell(tr, r[4], 'name'); cell(tr, (r[3] || r[6] || '').toUpperCase(), 'flag'); cell(tr, r[5], 'num')
+      const link = document.createElement('button')
+      link.textContent = r[4]
+      link.setAttribute('aria-haspopup', 'dialog')
+      tr.cells[1].replaceChildren(link)
+      tr.onclick = () => openProfile(r)
       $('#players').append(tr)
     }
     players.offset += list.length
     $('#players-more').hidden = list.length < 7
     status('#players-status', !players.offset ? say('No players found.', 'No se ha encontrado ningún jugador.') : '')
   } catch {
+    if (request !== players.request) return
+    $('#players-more').hidden = false
     status('#players-status', say('The ranking could not be loaded. Try again later.', 'No se ha podido cargar el ranking. Inténtalo más tarde.'))
   }
   players.busy = false
