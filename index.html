@@ -6,11 +6,11 @@
 <title>Project 1beria — Play Combat Online again</title>
 <meta name="description" content="DeadDev and Tornike are working with the community to bring back Combat Online, Combat Online 2 and Combat Reloaded after NadGames closed.">
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="menu.css?v=9">
-<script defer src="menu.js?v=4"></script>
+<link rel="stylesheet" href="menu.css?v=10">
+<script defer src="menu.js?v=5"></script>
 <script defer src="nostr.js"></script>
-<script defer src="stats.js?v=4"></script>
-<script defer src="puup-window.js?v=6"></script>
+<script defer src="stats.js?v=5"></script>
+<script defer src="puup-window.js?v=7"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -20,7 +20,7 @@
 <header><div class="wrap row">
 <a href="#inicio" class="brand"><i></i>Project <b>1beria</b></a>
 <select id="language" aria-label="Language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select>
-<button id="account" class="button red" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 6 0 0 1 16 0v3"/></svg><span data-es="Perfil">Profile</span></button>
+<button id="account" class="button red" aria-controls="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 6 0 0 1 16 0v3"/></svg><span data-es="Perfil">Profile</span></button>
 <a class="button" href="https://discord.gg/7jyukYGaV" target="_blank" rel="noopener"><svg><use href="#discord"/></svg>Discord<svg><use href="#arrow"/></svg></a>
 </div></header>
 <nav><div class="wrap" role="tablist" aria-label="Main menu">
@@ -34,7 +34,36 @@
 <a role="tab" href="#media"><span data-es="Galería">Media</span></a>
 <a role="tab" href="#proyecto"><span data-es="El proyecto">The project</span></a>
 </div></nav>
+<div class="wrap" id="account-notice" role="status" hidden></div>
 <main class="wrap">
+<section id="perfil" aria-labelledby="account-name" hidden>
+<div class="account-banner">
+<span data-es="Mi perfil · Combat Online">My profile · Combat Online</span>
+<h2 id="account-name" tabindex="-1"></h2>
+<div id="account-meta"></div>
+</div>
+<dl class="account-totals">
+<div><dt><span data-es="Puntos">Points</span></dt><dd id="total-points">—</dd></div>
+<div><dt><span data-es="Puesto global">Global rank</span></dt><dd id="total-rank">—</dd></div>
+<div><dt><span data-es="Zombis eliminados">Zombie kills</span></dt><dd id="total-kills">—</dd></div>
+<div><dt><span data-es="Puesto zombi">Zombie rank</span></dt><dd id="total-hunter">—</dd></div>
+</dl>
+<div class="account-details">
+<div><h3>1beria</h3><dl>
+<div><dt>ID</dt><dd id="account-id">—</dd></div>
+<div><dt><span data-es="Tipo de cuenta">Account type</span></dt><dd id="account-role">—</dd></div>
+<div><dt><span data-es="País">Country</span></dt><dd id="account-country">—</dd></div>
+<div><dt><span data-es="Bandera">Flag</span></dt><dd id="account-flag">—</dd></div>
+</dl><p class="note" role="status" id="account-result"></p></div>
+<div><h3>Combat Online 1.6</h3>
+<p class="note" role="status" id="hunter-result"></p>
+<button class="more" id="account-ranking"><span data-es="Ver en el ranking">Show in ranking</span></button>
+</div></div>
+<div class="actions account-actions">
+<button id="refresh-account" class="red"><span data-es="Actualizar">Refresh</span></button>
+<button id="forget-account"><span data-es="Cerrar sesión">Log out</span></button>
+</div>
+</section>
 <section id="inicio">
 <div class="intro">
 <h1>Project <span>1beria</span></h1>
@@ -42,13 +71,12 @@
 <div class="actions"><a class="button red" href="#combat-online"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 2 22 12 5 22Z"/></svg><span data-es="Jugar ahora">Play now</span></a>
 <button type="button" class="button" hidden data-puup><span data-es="Iniciar sesión">Sign in</span></button>
 <a href="#proyecto" class="button" id="project-fallback"><span data-es="El proyecto">The project</span></a></div>
-<p class="note" role="status" id="puup-status" hidden></p>
 </div><div class="emblem" aria-hidden="true"></div>
 </section>
 <section id="combat-online" class="game" hidden>
 <div class="row"><h2>Combat Online</h2><span class="online"><span data-es="Disponible">Online</span></span></div>
 <div class="screen"><iframe title="Combat Online" allow="fullscreen; autoplay; gamepad" allowfullscreen data-src="https://play.puup.si/"></iframe></div>
-<div class="row below"><a class="link" href="https://play.puup.si/" target="_blank" rel="noopener">https://play.puup.si/ <svg><use href="#arrow"/></svg></a><button type="button" class="full"><span data-es="Pantalla completa">Fullscreen</span></button></div>
+<div class="row below"><a class="link" href="https://play.puup.si/" target="_blank" rel="noopener"><span data-es="Abrir el juego">Open game</span> <svg><use href="#arrow"/></svg></a><button type="button" class="full"><span data-es="Pantalla completa">Fullscreen</span></button></div>
 <p><span data-es="Esta versión funciona sin las cuentas ni los mapas originales. Si el juego no carga aquí, ábrelo desde el enlace directo.">This version runs without the original accounts and maps. If the game doesn’t load here, use the direct link above.</span></p>
 <p><span data-es="Servidor alternativo sin conexión · ">Backup server offline · </span><a href="https://corip.onrender.com/" target="_blank" rel="noopener">https://corip.onrender.com/</a></p>
 </section>
@@ -64,7 +92,6 @@
 <a class="button red" href="#proyecto"><span data-es="Estado del proyecto">Project status</span></a></section>
 <section id="combat-online-16" class="game" hidden>
 <div class="row"><h2>Combat Online 1.6</h2><span class="online"><span data-es="Disponible">Online</span></span></div>
-<p id="co16-profile-status" class="note" role="status" hidden></p>
 <div class="screen"><iframe title="Combat Online 1.6" allow="fullscreen; autoplay; gamepad" allowfullscreen data-src="https://c333s-wq.github.io/co1.6/"></iframe></div>
 <div class="row below"><a class="link" href="https://c333s-wq.github.io/co1.6/" target="_blank" rel="noopener">https://c333s-wq.github.io/co1.6/ <svg><use href="#arrow"/></svg></a><button type="button" class="full"><span data-es="Pantalla completa">Fullscreen</span></button></div>
 <p><span data-es="Este mod de la comunidad combina Combat Online con mapas y mecánicas de Counter-Strike 1.6 e incluye modos de fútbol y zombis.">This community mod brings Counter-Strike 1.6 maps and mechanics to Combat Online, along with football and zombie modes.</span></p></section>
@@ -81,7 +108,7 @@
 <div class="boards">
 <div class="board">
 <h3><span data-es="Mejores jugadores">Top players</span></h3>
-<p class="note"><span data-es="Ranking de Puup. Pulsa un jugador para ver su perfil público.">Puup leaderboard. Select a player to view their public profile.</span></p>
+<p class="note"><span data-es="Ranking de 1beria. Pulsa un jugador para ver su perfil público.">1beria leaderboard. Select a player to view their public profile.</span></p>
 <form class="search" id="player-search" role="search"><label class="sr" for="player-name"><span data-es="Buscar jugador">Find a player</span></label>
 <input id="player-name" name="name" type="search" autocomplete="off" maxlength="40" placeholder="Find a player" data-placeholder-es="Buscar jugador">
 <button type="submit"><span data-es="Buscar">Search</span></button></form>
@@ -121,7 +148,7 @@
 </main>
 <dialog aria-labelledby="caption"><img alt=""><div class="row"><strong id="caption"></strong><button><span data-es="Cerrar">Close</span></button></div></dialog>
 <dialog id="profile" aria-labelledby="profile-title">
-<div class="row"><strong>COMBAT ONLINE &nbsp; / &nbsp; PUUP</strong><button id="profile-close"><span data-es="Cerrar">Close</span> ×</button></div>
+<div class="row"><strong>COMBAT ONLINE &nbsp; / &nbsp; 1BERIA</strong><button id="profile-close"><span data-es="Cerrar">Close</span> ×</button></div>
 <div class="profile-body">
 <h2 id="profile-title"></h2>
 <p class="note" id="profile-status" role="status"></p>
@@ -131,15 +158,12 @@
 <div id="hunter-count"></div>
 <p class="note"><span data-es="Resultados comunitarios agrupados por alias. La identidad no está verificada." >Community results grouped by nickname. Identity is unverified.</span></p>
 </div>
-<button class="more" id="pin" hidden></button>
 <form class="search" id="profile-find" role="search">
-<label class="sr" for="profile-name"><span data-es="Alias en Puup">Puup nickname</span></label>
-<input id="profile-name" type="search" maxlength="40" required autocomplete="off" placeholder="Puup nickname" data-placeholder-es="Alias en Puup">
+<label class="sr" for="profile-name"><span data-es="Alias en 1beria">1beria nickname</span></label>
+<input id="profile-name" type="search" maxlength="40" required autocomplete="off" placeholder="1beria nickname" data-placeholder-es="Alias en 1beria">
 <button><span data-es="Buscar">Search</span></button>
 </form>
 <button id="profile-ranking" class="more"><span data-es="Ver resultados en el ranking">View ranking results</span></button>
-<button type="button" class="more red" hidden data-puup><span data-es="Iniciar sesión en Puup">Sign in to Puup</span></button>
-<p class="note" role="status" id="puup-profile-status" hidden></p>
 </div></dialog>
 <footer><div class="wrap row"><span>Project 1beria &nbsp; / &nbsp; DeadDev &amp; Tornike</span><a href="https://nadgames.com/" target="_blank" rel="noopener"><span data-es="En memoria de NadGames · 2013 – 2026">In memory of NadGames · 2013 – 2026</span></a></div></footer>
 </body></html>

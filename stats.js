@@ -35,19 +35,7 @@ async function ranking(search, offset = 0) {
   return rows(text).filter(r => r.length >= 6 && /^\d+$/.test(r[1]) && r[4])
 }
 const profile = $('#profile')
-const savedKey = '1beria.puup.public-player'
 let selectedPlayer, profileRequest = 0
-function savedPlayer() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(savedKey))
-    if (typeof saved?.name === 'string' && typeof saved.id === 'string') return saved
-  } catch {}
-}
-function pinLabel() {
-  $('#pin').textContent = savedPlayer()?.id === selectedPlayer?.[1]
-    ? say('Remove saved profile', 'Quitar perfil guardado')
-    : say('Save profile here', 'Guardar perfil aquí')
-}
 function showHunterStats(hunter) {
   $('#hunter-card').hidden = !hunter
   if (!hunter) return
@@ -64,7 +52,7 @@ function renderPlayer(r, message = '', hunter = r && matchingHunter(r[4])) {
   status('#profile-status', message || say('Public profile', 'Perfil público'))
   const list = $('#profile-stats')
   list.replaceChildren()
-  list.hidden = $('#pin').hidden = !r
+  list.hidden = !r
   if (!r) return
   const values = [
     [say('Rank', 'Puesto'), '#' + r[0]],
@@ -82,36 +70,26 @@ function renderPlayer(r, message = '', hunter = r && matchingHunter(r[4])) {
     item.append(dt, dd)
     list.append(item)
   }
-  pinLabel()
 }
 function openProfile(row, hunter) {
   const request = ++profileRequest
-  const saved = savedPlayer()
   $('#profile-name').value = ''
-  renderPlayer(row, !row ? (saved ? say('Updating…', 'Actualizando…') : say('Find your nickname in the ranking.', 'Busca tu alias en el ranking.')) : '')
+  renderPlayer(row)
   profile.showModal()
   profile.scrollTop = 0
   if (hunter) {
     const name = hunter.name.trim()
     $('#profile-name').value = name
-    renderPlayer(null, say('Looking up Puup profile…', 'Buscando perfil en Puup…'), hunter)
+    renderPlayer(null, say('Looking up 1beria profile…', 'Buscando perfil en 1beria…'), hunter)
     findAlias(name).then(match => {
       if (request !== profileRequest) return
-      renderPlayer(match, match ? say('Same nickname on Puup', 'Mismo alias en Puup')
-        : say('No unique Puup match found.', 'No se encontró una coincidencia única en Puup.'), hunter)
+      renderPlayer(match, match ? say('Same nickname on 1beria', 'Mismo alias en 1beria')
+        : say('No unique 1beria match found.', 'No se encontró una coincidencia única en 1beria.'), hunter)
     }).catch(() => {
-      if (request === profileRequest) renderPlayer(null, say('Puup is unavailable.', 'Puup no está disponible.'), hunter)
+      if (request === profileRequest) renderPlayer(null, say('1beria is unavailable.', '1beria no está disponible.'), hunter)
     })
     return
   }
-  if (!row && saved) ranking(saved.name).then(list => {
-    if (request !== profileRequest) return
-    const result = list.find(r => r[1] === saved.id)
-    if (result) renderPlayer(result, say('Saved public profile', 'Perfil público guardado'))
-    else renderPlayer(null, say('Search again to update your saved profile.', 'Busca de nuevo para actualizar tu perfil guardado.'))
-  }).catch(() => {
-    if (request === profileRequest) renderPlayer(null, say('Puup is unavailable.', 'Puup no está disponible.'))
-  })
 }
 async function findAlias(name) {
   const matches = new Map()
@@ -131,17 +109,6 @@ function playerLink(tr, open) {
   tr.cells[1].replaceChildren(link)
   tr.onclick = open
 }
-$('#account').onclick = () => openProfile()
-$('#pin').onclick = () => {
-  const [, id, , , name] = selectedPlayer
-  try {
-    const remove = savedPlayer()?.id === id
-    if (remove) localStorage.removeItem(savedKey)
-    else localStorage.setItem(savedKey, JSON.stringify({id, name}))
-    status('#profile-status', remove ? say('Removed from this browser.', 'Eliminado de este navegador.') : say('Saved in this browser.', 'Guardado en este navegador.'))
-    pinLabel()
-  } catch { status('#profile-status', say('Storage unavailable.', 'Almacenamiento no disponible.')) }
-}
 $('#profile-close').onclick = () => profile.close()
 profile.onclose = () => { profileRequest++ }
 $('#profile-find').onsubmit = async event => {
@@ -149,14 +116,14 @@ $('#profile-find').onsubmit = async event => {
   const term = $('#profile-name').value.trim()
   if (!term) return
   const request = ++profileRequest
-  renderPlayer(null, say('Looking up Puup profile…', 'Buscando perfil en Puup…'))
+  renderPlayer(null, say('Looking up 1beria profile…', 'Buscando perfil en 1beria…'))
   try {
     const match = await findAlias(term)
     if (request !== profileRequest) return
     if (match) renderPlayer(match)
     else renderPlayer(null, say('No exact match. Try the ranking.', 'Sin coincidencia exacta. Consulta el ranking.'))
   } catch {
-    if (request === profileRequest) renderPlayer(null, say('Puup is unavailable.', 'Puup no está disponible.'))
+    if (request === profileRequest) renderPlayer(null, say('1beria is unavailable.', '1beria no está disponible.'))
   }
 }
 $('#profile-ranking').onclick = () => {
@@ -225,7 +192,12 @@ function readRelay(url, seen) {
     }
   })
 }
-async function loadHunters() {
+let hunterRequest
+function loadHunters() {
+  if (!hunterRequest) hunterRequest = fetchHunters().finally(() => { hunterRequest = null })
+  return hunterRequest
+}
+async function fetchHunters() {
   status('#zombies-status', say('Loading…', 'Cargando…'))
   const seen = new Map()
   await Promise.all(RELAYS.map(url => readRelay(url, seen)))

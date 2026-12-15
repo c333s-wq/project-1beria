@@ -21,4 +21,6 @@ Publica primero co1.6 y después project-1beria. En https://c333s-wq.github.io/p
 
 La integración observa el alias público authenticatedUsername. Requiere la ruta /project-1beria/ del mismo origen como referencia y una ventana que conserve opener o parent. El botón no se activa en file://. Si el navegador oculta la referencia o el juego cambia el nombre de la variable, el perfil puede seguir buscándose manualmente. El emisor no lee la contraseña. La pantalla nativa conserva las opciones de invitado y registro.
 
-Prueba posterior a la publicación con una cuenta propia. Verifica que el acceso habitual del juego sigue funcionando, que el popup muestra LOGIN y que el perfil coincide con el alias tras iniciar sesión. Repite desde el perfil con una sesión de juego activa para comprobar el cierre en esa instancia.
+La landing recuerda el alias público en este navegador hasta que se pulse Cerrar sesión. Perfil abre el popup cuando falta el alias y la página #perfil cuando ya se ha recibido. El cierre de sesión de la landing elimina esa preferencia, sin revocar credenciales del juego. Las bajas de zombis se agregan por alias y no verifican identidad. Las búsquedas públicas del ranking no cambian el perfil recordado.
+
+Tras publicar, comprueba el login con una cuenta propia y verifica que el perfil mostrado coincide con el alias. Recarga la página y comprueba que Cerrar sesión devuelve el botón Perfil al flujo de acceso.

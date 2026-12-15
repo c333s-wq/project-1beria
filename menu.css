@@ -54,8 +54,8 @@ h3{font:30px Barlow;margin-top:26px}
 .link{gap:10px;width:fit-content}
 .link:hover,p a:hover,footer a:hover{color:white}
 section>.link,.story .link,section>.button{margin-top:24px}
-section:not(#inicio,.story,.game,#media,#ranking,#maps):after{content:'';position:absolute;inset:0 0 0 64%;background:url(logo.png) 60% center/auto 145% no-repeat;mix-blend-mode:screen;opacity:.5;pointer-events:none}
-section:not(#inicio,.story,.game,#media,#ranking,#maps) p{max-width:min(60%,60ch)}
+section:not(#inicio,.story,.game,#media,#ranking,#maps,#perfil):after{content:'';position:absolute;inset:0 0 0 64%;background:url(logo.png) 60% center/auto 145% no-repeat;mix-blend-mode:screen;opacity:.5;pointer-events:none}
+section:not(#inicio,.story,.game,#media,#ranking,#maps,#perfil) p{max-width:min(60%,60ch)}
 .game{width:min(100%,1080px);margin:auto;padding:24px 0}
 .game h2{font-size:32px}
 .online{font:18px Barlow;text-transform:uppercase}
@@ -82,8 +82,8 @@ header .row{height:60px}
 .brand i{width:36px;background-size:70px}
 header .button{font-size:15px;padding:9px 22px}
 .story{grid-template-columns:1fr}
-section:not(#inicio,.story,.game,#media,#ranking,#maps):after{display:none}
-section:not(#inicio,.story,.game,#media,#ranking,#maps) p{max-width:100%}
+section:not(#inicio,.story,.game,#media,#ranking,#maps,#perfil):after{display:none}
+section:not(#inicio,.story,.game,#media,#ranking,#maps,#perfil) p{max-width:100%}
 }
 @media(max-width:700px){
 #inicio{min-height:0;padding:40px 0}
@@ -195,3 +195,33 @@ td.flag{color:#9a9aa0;font-size:14px}
  .brand i{width:24px;background-size:50px}
 }
 @media(max-width:345px){header .brand i{display:none}header .row{gap:2px}}
+
+/* Account page */
+#account-notice{margin:14px auto 0;color:#ffb6bb;font:18px Barlow}
+#perfil{min-width:0;width:100%;padding-block:26px}
+.account-banner{position:relative;background:linear-gradient(90deg,#101013 0%,#101013eb 26%,#10101339 100%),url(czech-village.jpg) center 48%/cover;border-left:5px solid var(--red);padding:clamp(18px,3vw,40px)}
+.account-banner>span,#account-meta,.account-totals dt{font:17px Barlow;letter-spacing:.06em;text-transform:uppercase;color:#dddde2}
+#account-meta{font-size:15px}
+#account-name{font:clamp(32px,5vw,70px)/1.14 Anton;letter-spacing:.01em;color:white;border:0;padding:0;text-transform:none;overflow-wrap:anywhere;transform:none;margin:10px 0 16px}
+#account-name:focus{outline:none}
+.account-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;background:#1c1c20}
+.account-totals>div{padding:18px 22px;border-right:1px solid #36363a}
+.account-totals>div:last-child{border:0}
+.account-totals dd{margin:5px 0 0;font:clamp(24px,3.2vw,42px)/1.2 Anton;overflow-wrap:anywhere}
+.account-totals>div:nth-child(odd) dd{color:#ff737a}
+.account-details{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.account-details h3{border-bottom:2px solid var(--red);padding-bottom:8px;font-size:24px}
+.account-details dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:14px}
+.account-details dt{color:#b4b4bc;font:16px Barlow;text-transform:uppercase}
+.account-details dd{margin:3px 0 0;font:21px Barlow;overflow-wrap:anywhere}
+.account-details .note:empty{display:none}
+.account-actions{margin-top:22px;gap:8px;flex-wrap:wrap}
+.account-actions button{font-size:17px;padding:12px 24px}
+.account-actions button:disabled{opacity:.6;cursor:progress}
+@media(max-width:680px){
+ .account-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .account-totals>div{padding:12px}
+ .account-totals dt{font-size:15px}
+ .account-details{grid-template-columns:1fr;gap:0}
+ .account-actions button{font-size:16px;padding:12px 19px}
+}

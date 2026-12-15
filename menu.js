@@ -3,11 +3,15 @@ const games = [...document.querySelectorAll('.game')];
 const panels = tabs.map(tab => document.querySelector(tab.hash));
 
 function showTab() {
+  const accountPage = document.getElementById('perfil');
+  const inAccount = location.hash === '#perfil' && !!accountPage.dataset.player;
+  accountPage.hidden = !inAccount;
+  document.getElementById('account').setAttribute('aria-pressed', String(inAccount));
   const active = tabs.find(tab=>tab.hash===location.hash) || tabs[0];
   tabs.forEach((tab,i)=>{
-    const selected = tab===active;
+    const selected = !inAccount && tab===active;
     tab.setAttribute('aria-selected',selected);
-    tab.tabIndex=selected?0:-1;
+    tab.tabIndex=tab===active?0:-1;
     panels[i].hidden=!selected;
   });
   games.forEach(game=>{
