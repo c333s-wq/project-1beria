@@ -5,7 +5,7 @@
   const enabled = popupPage?.origin === 'https://play.puup.si' && popupPage.pathname !== '/'
   let popup, monitor, lookup = 0
   const feedback = text => {
-    for (const id of ['puup-status', 'puup-profile-status']) {
+    for (const id of ['puup-status', 'puup-profile-status', 'co16-profile-status']) {
       const el = document.getElementById(id)
       el.hidden = !text
       el.textContent = text
@@ -53,6 +53,7 @@
     if (!name || name.length > 40 || /[\x00-\x1f]/.test(name)) return
     const sender = event.source
     const request = ++lookup
+    feedback(say('Looking up public profile…', 'Buscando perfil público…'))
     const current = () => request === lookup && (fromPopup
       ? sender === popup && !sender.closed
       : frame.contentWindow === sender && !frame.closest('.game').hidden)
@@ -62,8 +63,9 @@
       if (match) {
         if (profile.open) { profileRequest++; renderPlayer(match) }
         else openProfile(match)
+        feedback('')
         if (fromPopup) sender.close()
-      } else feedback(say('No exact public profile found.', 'No se encontró el perfil público exacto.'))
-    } catch { if (current()) feedback(say('Ranking unavailable.', 'Ranking no disponible.')) }
+      } else feedback(name + ' · ' + say('No exact public profile found.', 'No se encontró el perfil público exacto.'))
+    } catch { if (current()) feedback(name + ' · ' + say('Ranking unavailable.', 'Ranking no disponible.')) }
   })
 })()
