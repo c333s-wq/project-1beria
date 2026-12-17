@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Project 1beria | Combat Online, Combat Online 2 & Combat Reloaded</title>
-<meta name="description" content="Play Combat Online and Combat Online 2 in your browser and follow the community revival of Combat Reloaded on Project 1beria.">
+<meta name="description" content="Play Combat Online, Combat Online 2, Combat Reloaded and Combat Reloaded 2 in your browser on Project 1beria.">
 <link rel="canonical" href="https://c333s-wq.github.io/project-1beria/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://c333s-wq.github.io/project-1beria/">
 <meta property="og:title" content="Project 1beria | Combat Online, Combat Online 2 & Combat Reloaded">
-<meta property="og:description" content="Play Combat Online and Combat Online 2 in your browser and follow the community revival of Combat Reloaded on Project 1beria.">
+<meta property="og:description" content="Play Combat Online, Combat Online 2, Combat Reloaded and Combat Reloaded 2 in your browser on Project 1beria.">
 <meta property="og:image" content="https://c333s-wq.github.io/project-1beria/combat-maps.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Project 1beria","url":"https://c333s-wq.github.io/project-1beria/","description":"Play Combat Online and Combat Online 2 in your browser and follow the community revival of Combat Reloaded on Project 1beria."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Project 1beria","url":"https://c333s-wq.github.io/project-1beria/","description":"Play Combat Online, Combat Online 2, Combat Reloaded and Combat Reloaded 2 in your browser on Project 1beria."}</script>
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="menu.css?v=10">
 <script defer src="menu.js?v=5"></script>
@@ -96,9 +96,18 @@
 <p><span data-es="Servidor comunitario proporcionado por Ghost_Wave. Si el juego no carga aquí o tarda en iniciar, ábrelo desde el enlace directo.">Community server provided by Ghost_Wave. If the game doesn’t load here or takes a moment to wake up, use the direct link above.</span></p>
 <p><span data-es="Servidor alternativo · ">Backup server · </span><a href="https://co2rip.onrender.com/" target="_blank" rel="noopener">https://co2rip.onrender.com/</a></p>
 </section>
-<section id="combat-reloaded" hidden><h2>Combat Reloaded</h2>
-<h3><span data-es="En recuperación">Restoration in progress</span></h3><p><span data-es="Trabajamos para que la comunidad vuelva a jugar a Combat Reloaded en el navegador. Aún no tenemos una versión pública.">We’re working to bring Combat Reloaded back to the browser. There’s no public build yet.</span></p>
-<a class="button red" href="#proyecto"><span data-es="Estado del proyecto">Project status</span></a></section>
+<section id="combat-reloaded" class="game" hidden>
+<div class="row"><h2>Combat Reloaded</h2><select id="edition" class="button" aria-label="Game version"><option value="cr1">Combat Reloaded</option><option value="cr2">Combat Reloaded 2</option></select></div>
+<div class="screen"><iframe title="Combat Reloaded" referrerpolicy="no-referrer-when-downgrade" allow="fullscreen; autoplay; gamepad" allowfullscreen data-src="https://iberia-reloaded.project1beria-games.workers.dev/cr1/"></iframe></div>
+<div class="row below"><span data-es="Elige Combat Reloaded o Combat Reloaded 2 para jugar.">Select Combat Reloaded or Combat Reloaded 2 to play.</span><button type="button" class="full"><span data-es="Pantalla completa">Fullscreen</span></button></div>
+<script>
+document.getElementById('edition').onchange=function(){
+ const f=document.querySelector('#combat-reloaded iframe')
+ f.title=this.selectedOptions[0].text
+ f.src=f.dataset.src='https://iberia-reloaded.project1beria-games.workers.dev/'+this.value+'/'
+}
+</script>
+</section>
 <section id="combat-online-16" class="game" hidden>
 <div class="row"><h2>Combat Online 1.6</h2><span class="online"><span data-es="Disponible">Online</span></span></div>
 <div class="screen"><iframe title="Combat Online 1.6" allow="fullscreen; autoplay; gamepad" allowfullscreen data-src="https://c333s-wq.github.io/co1.6/"></iframe></div>
