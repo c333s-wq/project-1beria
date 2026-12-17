@@ -225,3 +225,27 @@ td.flag{color:#9a9aa0;font-size:14px}
  .account-details{grid-template-columns:1fr;gap:0}
  .account-actions button{font-size:16px;padding:12px 19px}
 }
+
+#connect{max-width:min(94vw,540px);width:100%;margin:auto;background:#18181c;color:white;border:1px solid #444;padding:0}
+#connect>.row{padding:14px 20px;background:#25252a}
+#connect::backdrop{background:#000c}
+#connect h2{font-size:32px}
+#auth-info{margin:16px 0}
+#auth-code{display:block;font:36px Anton;letter-spacing:.08em;margin-bottom:16px}
+#auth-games,#social-actions,#following,.social-bar,.sync-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#social-actions,#following{margin:12px 0 24px}
+.social-bar,.sync-row{justify-content:space-between}
+#synced{margin:18px 0 28px}
+.sync-row{padding:14px 0;border-bottom:1px solid #414148}
+.sync-row h3,.social-bar h3{font-size:23px;margin:0}
+.sync-row dl{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:12px;margin:0}
+.sync-row dt{font:15px Barlow;text-transform:uppercase;color:#b9b9be;letter-spacing:.05em}
+.sync-row dd{margin:0;font:22px Barlow;color:white}
+#portrait{float:left;object-fit:cover;width:clamp(54px,10vw,110px);aspect-ratio:1;border:2px solid #fff;margin-right:18px}
+#synced details{width:100%;color:#ddd;overflow-wrap:anywhere}
+#synced summary{cursor:pointer}
+#following button{max-width:100%;overflow-wrap:anywhere}
+#account-name{overflow-wrap:anywhere}
+#connect [hidden],#social-actions[hidden],#portrait[hidden]{display:none}
+#network-list{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px}#network-list button{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:540px){.sync-row dl{grid-template-columns:repeat(3,minmax(0,1fr))}.sync-row p{width:100%;margin:0}}

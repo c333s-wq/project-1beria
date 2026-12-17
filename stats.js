@@ -47,6 +47,7 @@ function matchingHunter(name) {
 }
 function renderPlayer(r, message = '', hunter = r && matchingHunter(r[4])) {
   selectedPlayer = r
+  window.renderSocial?.(r)
   showHunterStats(hunter)
   status('#profile-title', r?.[4] || hunter?.name || say('Player profile', 'Perfil de jugador'))
   status('#profile-status', message || say('Public profile', 'Perfil público'))

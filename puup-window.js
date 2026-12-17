@@ -1,11 +1,10 @@
 (() => {
   const page = $('#perfil')
-  const popupPage = new URL('https://c333s-wq.github.io/co1.6/?mode=login')
-  const enabled = location.origin === popupPage.origin && location.pathname.startsWith('/project-1beria/')
+  const enabled = location.origin === 'https://c333s-wq.github.io' && location.pathname.startsWith('/project-1beria/')
   // The alias is a public display preference, never authentication for a private API.
   const key = 'project-1beria.active-alias.v1'
   const valid = name => typeof name === 'string' && name.trim() && name.length <= 40 && !/[\x00-\x1f]/.test(name)
-  let popup, monitor, version = 0, player, zombie, state, zombieState
+  let version = 0, player, zombie, state, zombieState
   const notice = message => {
     $('#account-notice').hidden = !message
     $('#account-notice').textContent = message
@@ -33,12 +32,13 @@
       Number.isFinite(Number(value)) ? Number(value).toLocaleString(spanish() ? 'es-ES' : 'en-US') : value
     const r = player || []
     status('#account-name', name)
-    status('#account-meta', 'PROJECT 1BERIA · ' + say('Public stats', 'Estadísticas públicas'))
+    if(identity)status('#account-meta','PUUP / '+identity.id+' / '+(identity.co?.rank||'Combat Online'))
+    else status('#account-meta', 'PROJECT 1BERIA · ' + say('Public stats', 'Estadísticas públicas'))
     status('#total-points', format(r[5]))
     status('#total-rank', r[0] ? '#' + r[0] : '—')
-    status('#account-id', r[1] || '—')
+    status('#account-id', identity?.id || r[1] || '—')
     status('#account-role', r[2] === 'Registered' ? say('Registered', 'Registrada') : r[2] || '—')
-    status('#account-country', r[3]?.toUpperCase() || '—')
+    status('#account-country', identity?.country?.toUpperCase() || r[3]?.toUpperCase() || '—')
     status('#account-flag', r[6]?.toUpperCase() || '—')
     status('#total-kills', format(zombie?.kills))
     status('#total-hunter', zombie ? '#' + zombie.rank : '—')
@@ -83,81 +83,304 @@
     refresh()
     $('#account-name').focus({preventScroll:true})
   }
-  function closePopup() {
-    clearInterval(monitor)
-    if (popup && !popup.closed) popup.close()
-    popup = null
-    notice('')
+  const base='https://play.puup.si/PHP/games/v1/'
+  const titles={cr:'Combat Reloaded',cr2:'Combat Reloaded 2',co2:'Combat Online 2'}
+  const games=Object.keys(titles), sessions=new Map(), dialog=$('#connect')
+  const storeKey=g=>'1beria.puup.v1.'+g
+  const get=k=>{try{return localStorage.getItem(k)}catch{return null}}
+  function put(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)}catch{notice(say('Storage disabled','Almacenamiento desactivado'))}}
+  const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n}
+  const button=(title,fn)=>{const b=node('button',title);b.className='button';b.onclick=fn;return b}
+  let attempt=0, identity, primary, saveQueue=Promise.resolve()
+  const labels={kills:'Bajas',deaths:'Muertes',xp:'XP',level:'Nivel',score:'Puntos',wins:'Victorias',losses:'Derrotas',playtime:'Tiempo',money:'Dinero'}
+  async function request(path,token,body){
+    const headers={}
+    if(token)headers.Authorization='Bearer '+token
+    if(body)headers['Content-Type']='application/json'
+    const response=await fetch(base+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)})
+    const data=await response.json().catch(()=>null)
+    if(!response.ok||!data)throw Object.assign(Error(data?.error||'PUUP'),{status:response.status})
+    return data
   }
-  function launch() {
-    if (popup && !popup.closed) { popup.focus(); return }
-    if (!enabled) {
-      notice(say('Open the published 1beria site to sign in.', 'Abre la web publicada de 1beria para iniciar sesión.'))
-      return
+  async function api(g,path,body){
+    const session=sessions.get(g)
+    if(!session)throw Object.assign(Error('sign_in'),{status:401})
+    try{
+      const data=await request(path,session.token,body)
+      if(sessions.get(g)!==session)throw Error('session changed')
+      if(path==='me'){
+        if(!data.player?.id||!valid(data.player.name)||identity&&String(identity.id)!==String(data.player.id))throw Error('account mismatch')
+        identity=data.player
+        session.me=data
+      }else if(path==='data'){
+        if(data.game!==g)throw Error('game mismatch')
+        session.data=data
+      }
+      return data
+    }catch(e){
+      if(e.status===401&&sessions.get(g)===session){
+        sessions.delete(g);put(storeKey(g),'')
+        notice(say('Session expired. Link the game again.','Sesi\u00f3n caducada. Vuelve a vincular el juego.'))
+        if(primary===g)primary=games.find(k=>sessions.get(k)?.me)
+        if(!primary){identity=null;remember('');clearAccount()}else draw()
+      }
+      throw e
     }
-    const width = Math.min(900, screen.availWidth)
-    const height = Math.min(580, screen.availHeight)
-    popup = window.open(popupPage.href, '_blank', 'popup,width=' + width + ',height=' + height)
-    if (!popup) {
-      notice(say('Allow pop-ups to sign in.', 'Permite las ventanas emergentes para iniciar sesión.'))
-      return
-    }
-    const game = $('#combat-online-16:not([hidden]) iframe[src]')
-    if (game && game.src === game.dataset.src) {
-      game.contentWindow.postMessage({type:'1beria:leave-game'}, popupPage.origin)
-    }
-    notice(say('Continue in CO 1.6.', 'Continúa en CO 1.6.'))
-    clearInterval(monitor)
-    monitor = setInterval(() => { if (popup?.closed) closePopup() }, 500)
   }
-  $('#account').onclick = () => page.dataset.player ? showAccount() : launch()
-  $('[data-puup]').onclick = launch
-  $('#refresh-account').onclick = refresh
-  $('#forget-account').onclick = () => {
-    closePopup()
+  async function activate(g,token){
+    sessions.set(g,{token})
+    try{
+      await api(g,'me')
+      primary ||= g
+      remember(identity.name)
+      await api(g,'data')
+    }catch(e){
+      if(e.message==='account mismatch'){sessions.delete(g);put(storeKey(g),'');await request('logout',token,{}).catch(()=>{})}
+      throw e
+    }
+  }
+  const ready=Promise.resolve().then(async()=>{
+    for(const g of games){
+      const token=get(storeKey(g))
+      if(token)try{await activate(g,token)}catch{notice(say('Could not restore a game session.','No se pudo recuperar una sesi\u00f3n.'))}
+    }
+    if(!identity)remember(get(key),false)
+    else if(sessions.get(get('iberia.primary'))?.data)primary=get('iberia.primary')
+    if(primary)put('iberia.primary',primary)
+    draw()
+    if(location.hash==='#perfil'&&page.dataset.player)showAccount()
+  })
+  async function start(g){
+    const id=++attempt
+    $('#auth-games').replaceChildren()
+    $('#authorize').hidden=true
+    status('#auth-code','')
+    status('#auth-info',titles[g])
+    try{
+      const auth=await request('start',null,{game:g})
+      if(id!==attempt)return
+      const url=new URL(auth.link)
+      if(url.protocol!=='https:'||!/(^|\.)puup\.si$/.test(url.hostname))throw Error('invalid link')
+      status('#auth-code',auth.code)
+      status('#auth-info',say('Check the code on PUUP, then allow access to ','Comprueba el c\u00f3digo en PUUP y autoriza a ')+titles[g])
+      $('#authorize').href=url.href
+      $('#authorize').hidden=false
+      const end=Date.now()+1000*(auth.expires_in||600)
+      while(id===attempt&&Date.now()<end){
+        await new Promise(resolve=>setTimeout(resolve,1000*Math.max(3,auth.interval||3)))
+        if(id!==attempt)return
+        const result=await request('token',null,{poll:auth.poll})
+        if(id!==attempt){if(result.token)await request('logout',result.token,{});return}
+        if(result.status==='waiting')continue
+        if(result.status!=='ok'||!result.token)throw Error(result.status)
+        put(storeKey(g),result.token)
+        if(!primary)put('iberia.primary',g)
+        await activate(g,result.token)
+        if(id!==attempt)return
+        dialog.close()
+        draw()
+        const frame=$('#combat-reloaded:not([hidden]) iframe')
+        if(frame&&currentGame()===g)frame.src=frame.dataset.src
+        else showAccount()
+        return
+      }
+      throw Error('expired')
+    }catch(e){
+      if(id!==attempt)return
+      $('#authorize').hidden=true
+      status('#auth-code','')
+      status('#auth-info',e.message==='account mismatch'?say('Use the same PUUP account for all games.','Usa la misma cuenta PUUP para todos los juegos.'):say('Authorization failed or expired.','La autorizaci\u00f3n ha fallado o ha caducado.'))
+      $('#auth-games').append(button(say('Retry','Reintentar'),()=>start(g)))
+    }
+  }
+  function launch(g){
+    if(!enabled)return
+    if(!dialog.open)dialog.showModal()
+    $('#authorize').hidden=true
+    status('#auth-code','')
+    status('#auth-info',say('Choose a game to authorize with your Combat Online account.','Elige un juego para vincularlo a tu cuenta de Combat Online.'))
+    $('#auth-games').replaceChildren(...games.map(k=>button(titles[k],()=>start(k))))
+    if(games.includes(g))start(g)
+  }
+  $('#cancel-auth').onclick=()=>dialog.close()
+  dialog.onclose=()=>{attempt++;$('#authorize').removeAttribute('href')}
+  function draw(){
+    const area=$('#synced')
+    area.replaceChildren()
+    const img=$('#portrait')
+    img.hidden=true
+    if(identity){
+      if(/^https:\/\//.test(identity.avatar||'')){
+        img.onerror=()=>img.hidden=true
+        img.src=identity.avatar
+        img.hidden=false
+      }
+      const co=identity.co||{}
+      const info=node('div','')
+      info.className='sync-row'
+      info.append(node('h3',co.rank||'Combat Online'),node('span',[identity.country,identity.registered?new Date(identity.registered*1000).toLocaleDateString():''].filter(Boolean).join(' / ')))
+      const progress=node('p','')
+      progress.textContent=[say('Level','Nivel')+' '+(co.level??'-'),(co.xp??0)+' / '+(co.next_level_xp??'-')+' XP',(co.gold??0)+' '+say('gold','oro')].join('   /   ')
+      const inventory=node('details','')
+      inventory.append(node('summary',say('Items and clans','Objetos y clanes')),node('p',(co.items||[]).map(i=>i.name||i).join(', ')||'-'),node('p',(co.clans||[]).map(c=>'['+c.tag+'] '+c.name).join(', ')||'-'))
+      info.append(progress,inventory)
+      area.append(info)
+    }
+    for(const g of games){
+      const session=sessions.get(g)
+      const row=node('div','')
+      row.className='sync-row'
+      row.append(node('h3',titles[g]))
+      if(!session?.me||!session.data)row.append(button(say('Link','Vincular'),()=>launch(g)))
+      const stats=session?.data?.stats||sessions.get(primary)?.me?.games?.[g]
+      if(stats){
+        const dl=node('dl','')
+        for(const [k,es] of Object.entries(labels)){
+          const value=stats[k]??0, pair=node('div','')
+          pair.append(node('dt',say(k,es)),node('dd',k==='playtime'?Math.floor(value/3600)+'h '+Math.floor(value%3600/60)+'m':Number(value).toLocaleString()))
+          dl.append(pair)
+        }
+        row.append(dl)
+      }
+      area.append(row)
+    }
+    drawFollowing()
+  }
+  function following(){
+    const saved=sessions.get(primary)?.data?.save?.iberiaFollowing
+    if(Array.isArray(saved))return saved.filter(valid)
+    try{return JSON.parse(get('iberia.follow.'+(identity?.id||'guest'))||'[]').filter(valid)}catch{return []}
+  }
+  async function save(g,payload){
+    const session=sessions.get(g)
+    if(!session?.data)throw Error('missing save')
+    const job=saveQueue.then(async()=>{
+      if(sessions.get(g)!==session)throw Error('session changed')
+      for(let n=0;n<2;n++){
+        const update={...payload,version:session.data.version}
+        if(payload.save){
+          update.save={...session.data.save,...payload.save}
+          if(new TextEncoder().encode(JSON.stringify(update.save)).length>65536)throw Error('64 KB')
+        }
+        try{return await api(g,'data',update)}catch(e){
+          if(e.status!==409||n)throw e
+          await api(g,'data')
+        }
+      }
+    })
+    saveQueue=job.catch(()=>{})
+    return job
+  }
+  function drawFollowing(){
+    const names=following()
+    $('#network').hidden=!names.length
+    $('#network-list').replaceChildren(...names.map(name=>button(name,()=>lookup(name))))
+    $('#following').replaceChildren(...names.map(name=>button(name,()=>lookup(name))))
+    if(!names.length)$('#following').append(node('span',say('Follow a player from the ranking.','Sigue a un jugador desde el ranking.')))
+  }
+  function lookup(name){
+    if(!profile.open)profile.showModal()
+    $('#profile-name').value=name
+    $('#profile-find').requestSubmit()
+  }
+  $('#discover').onclick=()=>{openProfile(null);$('#profile-name').focus()}
+  window.renderSocial=row=>{
+    $('#social-actions').hidden=!row
+    if(!row)return
+    const name=row[4], names=following(), active=names.includes(name)
+    status('#follow',active?say('Unfollow','Dejar de seguir'):say('Follow','Seguir'))
+    $('#share-player').href=location.pathname+'?player='+encodeURIComponent(name)+'#ranking'
+    $('#follow').onclick=async()=>{
+      const next=active?names.filter(n=>n!==name):[name,...names].slice(0,100)
+      $('#follow').disabled=true
+      try{
+        if(identity)await save(primary,{save:{iberiaFollowing:next}})
+        put('iberia.follow.'+(identity?.id||'guest'),JSON.stringify(next))
+        drawFollowing()
+        if(selectedPlayer===row)window.renderSocial(row)
+      }catch{status('#profile-status',say('Could not save.','No se pudo guardar.'))}
+      finally{$('#follow').disabled=false}
+    }
+  }
+  const linkName=new URLSearchParams(location.search).get('player')
+  if(valid(linkName))lookup(linkName)
+  function clearAccount(){
+    version++
+    player=zombie=null
+    state=zombieState=''
+    identity=primary=null
+    render();draw()
+    if(location.hash==='#perfil'){history.replaceState(null,'','#inicio');showTab()}
+  }
+  async function logout(){
+    attempt++
+    await saveQueue
+    const calls=games.map(g=>{
+      const token=get(storeKey(g))||sessions.get(g)?.token
+      put(storeKey(g),'')
+      return token?request('logout',token,{}):Promise.resolve()
+    })
+    sessions.clear()
     remember('')
     clearAccount()
+    const results=await Promise.allSettled(calls)
+    if(results.some(r=>r.status==='rejected'))notice(say('Signed out here. PUUP could not confirm revocation.','Sesi\u00f3n local cerrada. PUUP no pudo confirmar la revocaci\u00f3n.'))
   }
-  function clearAccount() {
-    version++
-    player = zombie = null
-    state = zombieState = ''
-    render()
-    if (location.hash === '#perfil') {
-      history.replaceState(null, '', '#inicio')
-      showTab()
-    }
+  async function reload(publicStats=true){
+    await ready
+    await saveQueue
+    for(const [g] of sessions)try{await api(g,'me');await api(g,'data')}catch{notice(say('Sync unavailable','Sincronizaci\u00f3n no disponible'))}
+    draw()
+    if(publicStats&&page.dataset.player)refresh()
   }
-  $('#account-ranking').onclick = () => {
-    const name = page.dataset.player
-    $('#player-name').value = $('#zombie-name').value = players.search = name
+  const gameOrigin='https://iberia-reloaded.project1beria-games.workers.dev'
+  const currentGame=()=>$('#edition').value==='cr2'?'cr2':'cr'
+  $('#account').onclick=async()=>{
+    await ready
+    if(page.dataset.player){showAccount();reload(false)}
+    else launch(location.hash==='#combat-reloaded'?currentGame():location.hash==='#combat-online-2'?'co2':null)
+  }
+  $('[data-puup]').onclick=()=>launch()
+  $('#refresh-account').onclick=reload
+  $('#forget-account').onclick=logout
+  $('#account-ranking').onclick=()=>{
+    $('#player-name').value=$('#zombie-name').value=players.search=page.dataset.player
     $('#tab-ranking').click()
-    if (started.ranking) loadPlayers(true)
+    if(started.ranking)loadPlayers(true)
     showHunters()
   }
-  $('#language').addEventListener('change', () => { if (page.dataset.player) render() })
-  addEventListener('storage', event => {
-    if (event.key !== key && event.key !== null) return
-    remember(event.newValue, false)
-    if (!page.dataset.player) clearAccount()
-    else if (!page.hidden) refresh()
+  $('#language').addEventListener('change',()=>{if(page.dataset.player)render();draw();window.renderSocial(selectedPlayer)})
+  addEventListener('hashchange',()=>{if(!page.hidden)reload()})
+  addEventListener('storage',e=>{
+    if(games.some(g=>e.key===storeKey(g))||e.key===null)location.reload()
   })
-  addEventListener('hashchange', () => { if (!page.hidden) refresh() })
-  addEventListener('message', event => {
-    if (!enabled || !event.source || event.origin !== popupPage.origin) return
-    const fromPopup = popup && !popup.closed && event.source === popup
-    const frame = $('#combat-online-16:not([hidden]) iframe[src]')
-    const fromGame = frame && frame.contentWindow === event.source && frame.src === frame.dataset.src
-    if (!fromPopup && (!fromGame || (popup && !popup.closed))) return
-    const data = event.data
-    if (data?.type !== 'puup:public-profile' || !valid(data.name)) return
-    if (fromPopup) closePopup()
-    remember(data.name)
-    // Let an active match continue until the player chooses Profile.
-    if (fromPopup) showAccount()
+  addEventListener('message',async e=>{
+    const f=$('#combat-reloaded iframe')
+    if(!enabled||e.origin!==gameOrigin||e.source!==f.contentWindow||e.data?.type!=='iberia-account'||!e.ports[0])return
+    const g=currentGame(), port=e.ports[0]
+    if(e.data.game!==g||!f.src.startsWith(gameOrigin+'/'+$('#edition').value+'/'))return
+    await ready
+    const session=sessions.get(g)
+    port.onmessage=async({data:{id,op,payload}})=>{
+      try{
+        if(op==='profile'){
+          if(session?.me&&session?.data)showAccount()
+          else launch(g)
+          return
+        }
+        if(!session?.me||session!==sessions.get(g))throw Error('signed out')
+        let result
+        if(op==='save'){
+          const patch={}
+          if(payload.save)patch.save={prefs:payload.save.prefs,score:payload.save.score}
+          if(payload.add)patch.add=Object.fromEntries(Object.entries(payload.add).filter(([k,v])=>Object.hasOwn(labels,k)&&Number.isSafeInteger(v)&&v>=0))
+          result=await save(g,patch)
+        }else if(op==='load')result=await api(g,'data')
+        else if(op==='logout')await logout()
+        else throw Error('unknown action')
+        port.postMessage({id,result})
+      }catch(err){port.postMessage({id,error:err.status||500})}
+    }
+    port.postMessage({init:true,player:session?.me?.player,data:session?.data})
   })
-  let stored
-  try { stored = localStorage.getItem(key) } catch {}
-  remember(stored, false)
-  if (location.hash === '#perfil' && page.dataset.player) showAccount()
 })()
