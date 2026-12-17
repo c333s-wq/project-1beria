@@ -98,40 +98,16 @@
 </section>
 <section id="combat-reloaded" class="game" hidden>
 <div class="row"><h2>Combat Reloaded</h2><select id="edition" class="button" aria-label="Game version"><option value="cr1">Combat Reloaded</option><option value="cr2">Combat Reloaded 2</option></select></div>
-<div class="row" style="flex-wrap:wrap;margin:10px 0">
-<label for="cr-list" data-es="Salas p?blicas">Public rooms</label>
-<select id="cr-list" style="max-width:65%;padding:8px"></select>
-<button type="button" class="button red" id="cr-go" disabled data-es="Entrar">Join</button>
-<button type="button" class="button" id="cr-back" hidden data-es="Volver a mi servidor">My server</button>
-</div>
 <div class="screen"><iframe title="Combat Reloaded" referrerpolicy="no-referrer-when-downgrade" allow="fullscreen; autoplay; gamepad" data-src="https://iberia-reloaded.project1beria-games.workers.dev/cr1/"></iframe></div>
-<div class="row below"><span data-es="Entra en un servidor arriba y elige la sala dentro del juego.">Join a server above, then select the room in the game.</span><button type="button" class="full"><span data-es="Pantalla completa">Fullscreen</span></button></div>
+<div class="row below"><button type="button" class="full"><span data-es="Pantalla completa">Fullscreen</span></button></div>
 <script>
 (()=>{
- const edition=document.getElementById('edition'), list=document.getElementById('cr-list')
- const go=document.getElementById('cr-go'), back=document.getElementById('cr-back')
+ const edition=document.getElementById('edition')
+
  const f=document.querySelector('#combat-reloaded iframe'), origin=new URL(f.dataset.src).origin
- let joined=''
- function render(rooms){
-  const keep=list.value
-  list.replaceChildren()
-  for(const r of rooms){
-   const [name,,mode,map]=r.name.split('|')
-   const opt=new Option([name,mode,map].filter(Boolean).join(' / ')+' ('+r.players+'/'+r.cap+')',r.host)
-   opt.disabled=r.players>=r.cap||r.host===joined
-   list.add(opt)
-  }
-  if(!rooms.length)list.add(new Option(document.documentElement.lang==='es'?'Sin salas disponibles':'No rooms available',''))
-  const selected=[...list.options].find(o=>o.value===keep&&!o.disabled)||[...list.options].find(o=>!o.disabled)
-  if(selected)selected.selected=true
-  go.disabled=!selected?.value
- }
- function load(host){
-  joined=host
-  back.hidden=!host
-  render([])
+ edition.onchange=()=>{
   f.title=edition.selectedOptions[0].text
-  f.src=f.dataset.src=origin+'/'+edition.value+'/'+(host?'?join='+host:'')
+  f.src=f.dataset.src=origin+'/'+edition.value+'/'
  }
  window.addEventListener('message',e=>{
   if(e.origin!==origin||e.source!==f.contentWindow)return
@@ -139,12 +115,7 @@
    f.contentWindow.postMessage('cr-confirm',origin)
    return
   }
-  if(e.data?.type!=='cr-rooms'||e.data.topic!==edition.value+'-sig-v1')return
-  render(e.data.rooms)
  })
- go.onclick=()=>{if(/^[a-f0-9]{32}$/.test(list.value))load(list.value)}
- edition.onchange=back.onclick=()=>load('')
- render([])
 })()
 </script>
 </section>
