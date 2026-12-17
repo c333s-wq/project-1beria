@@ -104,7 +104,7 @@
 <button type="button" class="button red" id="cr-go" disabled data-es="Entrar">Join</button>
 <button type="button" class="button" id="cr-back" hidden data-es="Volver a mi servidor">My server</button>
 </div>
-<div class="screen"><iframe title="Combat Reloaded" referrerpolicy="no-referrer-when-downgrade" allow="fullscreen; autoplay; gamepad" allowfullscreen data-src="https://iberia-reloaded.project1beria-games.workers.dev/cr1/"></iframe></div>
+<div class="screen"><iframe title="Combat Reloaded" referrerpolicy="no-referrer-when-downgrade" allow="fullscreen; autoplay; gamepad" data-src="https://iberia-reloaded.project1beria-games.workers.dev/cr1/"></iframe></div>
 <div class="row below"><span data-es="Entra en un servidor arriba y elige la sala dentro del juego.">Join a server above, then select the room in the game.</span><button type="button" class="full"><span data-es="Pantalla completa">Fullscreen</span></button></div>
 <script>
 (()=>{
@@ -134,7 +134,12 @@
   f.src=f.dataset.src=origin+'/'+edition.value+'/'+(host?'?join='+host:'')
  }
  window.addEventListener('message',e=>{
-  if(e.origin!==origin||e.source!==f.contentWindow||e.data?.type!=='cr-rooms'||e.data.topic!==edition.value+'-sig-v1')return
+  if(e.origin!==origin||e.source!==f.contentWindow)return
+  if(e.data==='cr-check'&&/^\/project-1beria\/(index\.html)?$/.test(location.pathname)){
+   f.contentWindow.postMessage('cr-confirm',origin)
+   return
+  }
+  if(e.data?.type!=='cr-rooms'||e.data.topic!==edition.value+'-sig-v1')return
   render(e.data.rooms)
  })
  go.onclick=()=>{if(/^[a-f0-9]{32}$/.test(list.value))load(list.value)}
