@@ -179,8 +179,8 @@
         if(id!==attempt)return
         dialog.close()
         draw()
-        const frame=$('#combat-reloaded:not([hidden]) iframe')
-        if(frame&&currentGame()===g)frame.src=frame.dataset.src
+        const frame=$(g==='co2'?'#combat-online-2:not([hidden]) iframe':'#combat-reloaded:not([hidden]) iframe')
+        if(frame&&(g==='co2'||currentGame()===g))frame.src=frame.dataset.src
         else showAccount()
         return
       }
@@ -355,14 +355,29 @@
     if(games.some(g=>e.key===storeKey(g))||e.key===null)location.reload()
   })
   addEventListener('message',async e=>{
-    const f=$('#combat-reloaded iframe')
-    if(!enabled||e.origin!==gameOrigin||e.source!==f.contentWindow||e.data?.type!=='iberia-account'||!e.ports[0])return
-    const g=currentGame(), port=e.ports[0]
-    if(e.data.game!==g||!f.src.startsWith(gameOrigin+'/'+$('#edition').value+'/'))return
+    const co2Origin='https://iberia-co2.project1beria-games.workers.dev'
+    const co2=e.origin===co2Origin
+    const f=$(co2?'#combat-online-2 iframe':'#combat-reloaded iframe')
+    if(!enabled||e.source!==f.contentWindow||e.origin!==(co2?co2Origin:gameOrigin)||f.src!==f.dataset.src)return
+    if(co2&&e.data==='cr-check'){
+      f.contentWindow.postMessage('cr-confirm',co2Origin)
+      return
+    }
+    const g=co2?'co2':currentGame(),port=e.ports[0]
+    if(e.data?.type!=='iberia-account'||e.data.game!==g||!port)return
     await ready
     const session=sessions.get(g)
     port.onmessage=async({data:{id,op,payload}})=>{
       try{
+        if(op==='discover'){openProfile(null);$('#profile-name').focus();return}
+        if(op==='ranking'){
+          const offset=Number(payload?.offset)
+          if(!Number.isSafeInteger(offset)||offset<0)throw Error('offset')
+          const result=await ranking('',offset)
+          port.postMessage({id,result})
+          return
+        }
+        if(op==='public'&&valid(payload?.name)){lookup(payload.name);return}
         if(op==='profile'){
           if(session?.me&&session?.data)showAccount()
           else launch(g)
