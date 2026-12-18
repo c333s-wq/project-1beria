@@ -245,6 +245,7 @@
       area.append(row)
     }
     drawFollowing()
+    window.dispatchEvent(new Event('iberia-profile'))
   }
   function following(){
     const saved=sessions.get(primary)?.data?.save?.iberiaFollowing
@@ -273,6 +274,8 @@
   }
   function drawFollowing(){
     const names=following()
+    $('#friends').replaceChildren(...names.map(name=>button(name,()=>lookup(name))))
+    window.dispatchEvent(new Event('iberia-follow'))
     $('#network').hidden=!names.length
     $('#network-list').replaceChildren(...names.map(name=>button(name,()=>lookup(name))))
     $('#following').replaceChildren(...names.map(name=>button(name,()=>lookup(name))))
@@ -285,6 +288,7 @@
   }
   $('#discover').onclick=()=>{openProfile(null);$('#profile-name').focus()}
   window.renderSocial=row=>{
+    window.sharedProfile?.(row)
     $('#social-actions').hidden=!row
     if(!row)return
     const name=row[4], names=following(), active=names.includes(name)
@@ -300,6 +304,19 @@
         if(selectedPlayer===row)window.renderSocial(row)
       }catch{status('#profile-status',say('Could not save.','No se pudo guardar.'))}
       finally{$('#follow').disabled=false}
+    }
+  }
+  window.iberia={
+    ready,lookup,following,launch,
+    player:()=>identity,
+    data:g=>sessions.get(g)?.data,
+    async publish(g,share,remove){
+      if(!games.includes(g)||!sessions.get(g)?.me)throw Error('account')
+      const session=sessions.get(g)
+      const res=await fetch('https://iberia-community.project1beria-games.workers.dev/'+g+'?skins='+(share?'1':'0'),{
+        method:remove?'DELETE':'POST',headers:{Authorization:'Bearer '+session.token},credentials:'omit',redirect:'error'
+      })
+      if(!res.ok)throw Error('publish')
     }
   }
   const linkName=new URLSearchParams(location.search).get('player')
@@ -373,7 +390,7 @@
         if(op==='ranking'){
           const offset=Number(payload?.offset)
           if(!Number.isSafeInteger(offset)||offset<0)throw Error('offset')
-          const result=await ranking('',offset)
+          const result=(await window.communityRows(g,offset)).map(p=>[String(p.rank),p.id,'',p.country,p.name,String(p.xp),p.country])
           port.postMessage({id,result})
           return
         }

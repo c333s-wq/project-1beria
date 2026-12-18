@@ -11,7 +11,7 @@ function showTab() {
   tabs.forEach((tab,i)=>{
     const selected = !inAccount && tab===active;
     tab.setAttribute('aria-selected',selected);
-    tab.tabIndex=tab===active?0:-1;
+    tab.tabIndex=tab===active||(!tab.parentNode.contains(active)&&tab===tab.parentNode.firstElementChild)?0:-1;
     panels[i].hidden=!selected;
   });
   games.forEach(game=>{
@@ -20,7 +20,7 @@ function showTab() {
       if(frame.hasAttribute('src'))frame.removeAttribute('src');
     }else if(!frame.hasAttribute('src'))frame.src=frame.dataset.src;
   });
-  window.scrollTo(0,0);
+  window.scrollTo(0,0);window.dispatchEvent(new Event('iberia-tab'));
 }
 
 tabs.forEach((tab,i)=>{
@@ -30,12 +30,12 @@ tabs.forEach((tab,i)=>{
   panels[i].setAttribute('aria-labelledby',tab.id);
   panels[i].tabIndex=0;
   tab.onkeydown=e=>{
-    const n=tabs.length;
+    const group=[...tab.parentNode.children],i=group.indexOf(tab),n=group.length;
     const next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1,' ':i}[e.key];
     if(next===undefined)return;
     e.preventDefault();
-    tabs[next].focus();
-    tabs[next].click();
+    group[next].focus();
+    group[next].click();
   };
 });
 document.querySelectorAll('a[href^="#"]').forEach(link=>{
