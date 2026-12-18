@@ -53,7 +53,7 @@ export async function show(item,base){
  let map
  try{if(item.texture)map=await new T.TextureLoader().loadAsync(url(item.texture))}catch(e){dispose(root);throw e}
  if(id!==seq){dispose(root);map?.dispose();return}
- if(map){map.flipY=false;map.colorSpace=T.SRGBColorSpace}
+ if(map){map.flipY=item.game==='co';map.colorSpace=T.SRGBColorSpace}
  const meshes=[]
  root.traverse(o=>{
   if(!o.isMesh)return
@@ -65,10 +65,27 @@ export async function show(item,base){
  root.updateMatrixWorld(true)
  const bounds=()=>meshes.reduce((b,m)=>b.expandByObject(m,true),new T.Box3())
  const dim=bounds().getSize(new T.Vector3())
- if(dim.z>dim.x&&dim.z>dim.y)root.rotation.y=Math.PI/2
+ if(item.id.startsWith('co-Rebel_'))root.rotation.x=-Math.PI/2
+ else if(/^co-[0-9]+$/.test(item.id)){
+  // Restore the accessory's Unity transform after the OBJ exporter mirrors X.
+  const transforms={
+   'Paper bag':[0,.707229,.706985,0,.140553,.124442,.134203],
+   'Old scuba':[.000521,.682577,.730813,-.00084,.162077,.194444,.162949],
+   'Viking helmet':[.018984,.329169,.940614,-.080825,1,1,1],
+   'Sci fi helmet':[-.553144,.64514,.443145,.285394,1,1,1],
+   'Sci fi mask':[0,0,0,1,.041863,.041863,.007268],
+   'Bunny ears':[-.707107,0,0,.707107,1,1,1]
+  }
+  const [x,y,z,w,a,b,c]=transforms[item.name]||[0,0,0,1,1,1,1]
+  root.scale.set(a,b,c)
+  root.quaternion.set(x,-y,-z,w).normalize()
+  root.rotateOnWorldAxis(new T.Vector3(0,1,0),Math.PI/2)
+ }
+ else if(/^co-GC[CR]$/.test(item.id))root.rotation.set(0,Math.PI/2,Math.PI/2,'ZXY')
+ else if(dim.z>dim.x&&dim.z>dim.y)root.rotation.y=Math.PI/2
  root.updateMatrixWorld(true)
  const box=bounds(),size=box.getSize(new T.Vector3())
- const scale=2/Math.max(size.x/Math.min(1.38,Math.max(1,camera.aspect)),size.y,size.z)
+ const scale=1.86/Math.max(size.x/Math.min(2.1,Math.max(1,camera.aspect)),size.y,size.z)
  if(!Number.isFinite(scale))throw Error('Empty model')
  group=new T.Group()
  root.position.sub(box.getCenter(new T.Vector3()))

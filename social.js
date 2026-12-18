@@ -16,7 +16,7 @@
  const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'')
  const owned=x=>{
    if(visitor)return visitor.skins.includes(x.id)
-   if(x.game==='co')return (iberia.player()?.co?.items||[]).some(i=>norm(i.name||i)===norm(x.name))
+   if(x.game==='co')return (iberia.player()?.co?.items||[]).some(i=>[norm(x.name),norm(x.alias||x.name)].includes(norm(i.name||i)))
    const data=iberia.data(x.game),save=data?.save||{}
    if(!data)return false
    if(x.base||Array.isArray(save.skins)&&save.skins.some(v=>String(v)===x.id||v===x.name))return true
@@ -28,10 +28,10 @@
    selected=x
    for(const b of $('#stock').children)b.setAttribute('aria-pressed',String(b.dataset.id===x.id))
    status('#skin-name',x.name)
-   status('#skin-ref',x.game==='co'?'CO 1.6 / '+lang('Reference model','Modelo de referencia'):titles[x.game]+' / '+x.id)
+   status('#skin-ref',x.game==='co'?'CO 1.6 / '+(x.alias||x.name):titles[x.game]+' / '+x.id)
    status('#load-status',lang('Loading model...','Cargando modelo...'))
    try{
-     viewer ||= await import('./viewer.js?v=2')
+     viewer ||= await import('./viewer.js?v=4')
      if(n!==seq)return
      if(!x.model){viewer.clear();throw Error()}
      await viewer.show(x,root)
