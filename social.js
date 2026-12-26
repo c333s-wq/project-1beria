@@ -4,6 +4,14 @@
  const ids=['cr','cr2','co2']
  const node=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el}
  function button(text,fn,cls){const b=node('button',text,cls);b.onclick=fn;return b}
+ const photo=url=>/^https:\/\/[^\s"'<>]{1,400}$/.test(url||'')?url:''
+ // round picture from PUUP, or the initials when there is none (or it fails to load)
+ function face(name,url){
+  const i=node('i',String(name||'?').slice(0,2).toUpperCase())
+  const src=photo(url)
+  if(src){const img=document.createElement('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.src=src;img.onerror=()=>img.remove();i.append(img)}
+  return i
+ }
  const lang=(en,es)=>say(en,es)
  async function get(path){
   const res=await fetch(root+path,{credentials:'omit'})
@@ -80,26 +88,43 @@
  $('#skin-game').onchange=()=>{visitor=null;$('#filter-skins').value='';skins()}
  $('#reset-camera').onclick=()=>viewer?.reset()
  for(const [id,m] of [['#all-skins','all'],['#mine','mine']])$(id).onclick=()=>{mode=m;visitor=null;$('#filter-skins').value='';skins()}
+ const skinBox=$('#skins')
+ function openSkins(){
+   if(!skinBox.open)skinBox.showModal()
+   skins()
+ }
+ skinBox.onclose=()=>{seq++;viewer?.clear()}
+ $('#skins-close').onclick=()=>skinBox.close()
  function visit(g,p){
    profile.close()
    visitor=p;mode='visitor';$('#skin-game').value=g;$('#filter-skins').value=''
-   if(location.hash==='#skins')skins();else location.hash='skins'
+   openSkins()
+ }
+ $('#my-skins').onclick=()=>{
+   visitor=null;mode='mine';$('#filter-skins').value=''
+   const linked=ids.find(g=>iberia.data(g))
+   $('#skin-game').value=linked||'co'
+   openSkins()
  }
  let profileRequestId=0
  window.sharedProfile=async row=>{
-   const n=++profileRequestId, box=$('#shared-items')
+   const n=++profileRequestId, box=$('#shared-items'), pic=$('#profile-avatar')
    box.replaceChildren()
+   pic.hidden=true
    if(!row||!/^\d+$/.test(row[1]))return
    const sheets=await Promise.all(ids.map(g=>get(g+'?id='+row[1]).then(rows=>rows[0]).catch(()=>null)))
    if(n!==profileRequestId)return
+   const me=iberia.player()
+   const src=photo(sheets.find(p=>photo(p?.avatar))?.avatar)||(me&&String(me.id)===String(row[1])?photo(me.avatar):'')
+   if(src){pic.onerror=()=>pic.hidden=true;pic.src=src;pic.hidden=false}
    for(const [i,p] of sheets.entries()){
      if(!p||String(p.id)!==String(row[1]))continue
      const g=ids[i], line=node('div','','shared-game')
      line.append(node('strong',titles[g]),node('span',p.xp+' XP / '+p.kills+' K / '+p.deaths+' D'))
      if(p.skins){
        const co=p.skins.filter(x=>x.startsWith('co-'))
-       if(p.skins.length>co.length)line.append(button('Skins ('+(p.skins.length-co.length)+')',()=>visit(g,p)))
-       if(co.length)line.append(button('CO ('+co.length+')',()=>visit('co',p)))
+       if(p.skins.length>co.length)line.append(button(lang('View skins','Ver skins')+' ('+(p.skins.length-co.length)+')',()=>visit(g,p)))
+       if(co.length)line.append(button(lang('CO items','Objetos CO')+' ('+co.length+')',()=>visit('co',p)))
      }
      box.append(line)
    }
@@ -117,77 +142,63 @@
      if(n!==memberRequest)return
      for(const p of rows){
        const b=button('',()=>p.r?openProfile(p.r):profileFor(p),'member')
-       b.append(node('i',p.name.slice(0,2).toUpperCase()),node('strong',p.name),node('small','#'+p.rank+' / '+(p.country||'').toUpperCase()+' / '+p.xp+(g==='co'?' PTS':' XP')))
+       const me=iberia.player()
+       b.append(face(p.name,p.avatar||(me&&String(me.id)===String(p.id)?me.avatar:'')),node('strong',p.name),node('small','#'+p.rank+' / '+(p.country||'').toUpperCase()+' / '+p.xp+(g==='co'?' PTS':' XP')))
        $('#members').append(b)
      }
-     status('#members-info',rows.length?'':lang('No profiles published yet. Join from Profile.','Todav\u00eda no hay perfiles publicados. Participa desde Perfil.'))
+     status('#members-info',rows.length?'':lang('No players here yet. Sign in from Profile to appear.','Todav\u00eda no hay jugadores. Inicia sesi\u00f3n desde Perfil para aparecer.'))
    }catch{status('#members-info',lang('Community unavailable','Comunidad no disponible'))}
  }
  $('#find-member').onclick=()=>$('#discover').click()
  $('#member-game').onchange=community
- async function board(reset){
-   const g=$('#board-game').value,n=++boardRequest
-   $('#ranking .boards').hidden=g!=='co'
-   $('#game-board').hidden=g==='co'
-   if(g==='co')return
-   const body=$('#results')
-   if(reset)body.replaceChildren()
-   $('#next-page').hidden=true
-   status('#board-state',lang('Loading...','Cargando...'))
-   try{
-     const rows=await communityRows(g,body.children.length)
-     if(n!==boardRequest)return
-     for(const p of rows){
-       const tr=node('tr','')
-       for(const value of [p.rank,p.name,p.xp,p.kills,p.deaths])cell(tr,value)
-       playerLink(tr,()=>profileFor(p))
-       body.append(tr)
-     }
-     status('#board-state',body.children.length?'':lang('No entries yet. Publish from Profile.','Sin jugadores. Publica desde Perfil.'))
-     $('#next-page').hidden=rows.length!==7
-   }catch{status('#board-state',lang('Ranking unavailable','Ranking no disponible'))}
- }
- $('#board-game').onchange=()=>board(true)
- $('#next-page').onclick=()=>board(false)
+ // Profiles publish on their own: whenever a signed-in player's data loads, each linked game's
+ // snapshot (with skins and the PUUP picture) is sent, at most once every 10 minutes unless the
+ // numbers changed. Failures stay quiet and are retried on a later visit.
  let rev=0
- async function sharing(){
-   const n=++rev, box=$('#sharing'), player=iberia.player()
-   box.replaceChildren()
+ const pubState={}
+ const pubKey=(g,id)=>'iberia.pub.'+g+'.'+id
+ function stamp(g){const st=iberia.data(g)?.stats||{};return [st.xp,st.kills,st.deaths,(iberia.data(g)?.save?.skins||[]).length].join('/')}
+ async function autoPublish(){
+   const player=iberia.player()
    if(!player)return
    for(const g of ids){
-     if(!iberia.data(g))continue
-     const row=node('div','','share-row'), label=node('label',''), check=node('input','checkbox'), info=node('small','')
-     check.type='checkbox'
-     label.append(check,document.createTextNode(lang('Share skins incl. CO','Compartir skins, incl. CO')))
-     const submit=button(lang('Publish','Publicar'),()=>send(false),'red')
-     const remove=button(lang('Remove','Retirar'),()=>send(true))
-     submit.disabled=remove.hidden=true
-     row.append(node('strong',titles[g]),label,submit,remove,info);box.append(row)
-     const update=published=>{
-       remove.hidden=!published
-       submit.textContent=published?lang('Update','Actualizar'):lang('Publish','Publicar')
-     }
-     get(g+'?id='+player.id).then(([p])=>{if(n!==rev)return;check.checked=!!p?.skins;update(!!p);submit.disabled=false}).catch(()=>{info.textContent='Offline'})
-     async function send(del){
-       submit.disabled=remove.disabled=true
-       try{
-         await iberia.publish(g,check.checked,del)
-         update(!del)
-         info.textContent=del?lang('Removed','Retirado'):lang('Published','Publicado')
-       }catch{info.textContent=lang('Could not update','No se pudo actualizar')}
-       finally{submit.disabled=remove.disabled=false}
-     }
+     if(!iberia.data(g)||pubState[g]==='busy')continue
+     let last={}
+     try{last=JSON.parse(localStorage.getItem(pubKey(g,player.id))||'{}')}catch{}
+     const now=Date.now(), mark=stamp(g)
+     if(last.ok&&last.mark===mark&&now-last.at<600000){pubState[g]='ok';continue}
+     if(!last.ok&&now-(last.at||0)<120000){pubState[g]=pubState[g]||'later';continue}
+     pubState[g]='busy';sharing()
+     let ok=false
+     try{await iberia.publish(g,true,false);ok=true}catch{}
+     pubState[g]=ok?'ok':'later'
+     try{localStorage.setItem(pubKey(g,player.id),JSON.stringify({ok,mark,at:now}))}catch{}
+     sharing()
    }
  }
+ function sharing(){
+   const n=++rev, box=$('#sharing'), player=iberia.player()
+   box.replaceChildren()
+   if(!player||n!==rev)return
+   for(const g of ids){
+     if(!iberia.data(g))continue
+     const st=pubState[g]
+     const row=node('div','','share-row')
+     row.append(node('strong',titles[g]),node('small',
+       st==='ok'?lang('Public \u2713','P\u00fablico \u2713'):st==='busy'?lang('Updating\u2026','Actualizando\u2026'):
+       st==='later'?lang('Will update on your next visit','Se actualizar\u00e1 en tu pr\u00f3xima visita'):lang('Waiting\u2026','En espera\u2026'),
+       st==='ok'?'ok':''))
+     box.append(row)
+   }
+   if(!box.children.length)box.append(node('small',lang('Link a game above to appear in Players.','Vincula un juego arriba para aparecer en Jugadores.')))
+ }
  function tab(){
-   if(!$('#skins').hidden)skins()
-   else{seq++;viewer?.clear()}
+   if(skinBox.open)skins()
    if(!$('#community').hidden)community()
-   if(!$('#ranking').hidden)board(true)
    if(!$('#perfil').hidden)sharing()
  }
  addEventListener('iberia-tab',tab)
- addEventListener('iberia-profile',()=>{if(!$('#perfil').hidden)sharing();if(!$('#skins').hidden)skins()})
- $('#language').addEventListener('change',tab)
+ addEventListener('iberia-profile',()=>{sharing();autoPublish();if(skinBox.open)skins()})
+ $('#language').addEventListener('change',()=>{tab();sharing()})
  tab()
 })()

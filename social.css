@@ -5,7 +5,12 @@ nav .game-links [role=tab]{font-size:16px;letter-spacing:.03em;color:#d4d4d7;pad
 nav [role=tablist] [aria-selected=true]{box-shadow:inset 0 -3px #ff5963;background:#34191e;color:#fff}
 nav [role=tab]:focus-visible{outline:2px solid white}
 main.wrap{grid-template-columns:minmax(0,1fr)}
-#skins,#community{display:block;min-width:0;padding:24px 0 36px}
+#community{display:block;min-width:0;padding:24px 0 36px}
+#skins{width:min(1250px,96vw);max-height:94dvh;padding:18px clamp(12px,2vw,24px) 22px;background:#121215;border:1px solid #36363c;border-top:4px solid var(--red);overflow:auto}
+#skins .social-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#skins .social-bar h2{margin-right:auto}
+#skins-close{font:17px Barlow;padding:10px 20px}
+#skins img{max-width:none;max-height:none}
 :is(#skins,#community,#ranking) h2{margin:0;font-size:clamp(34px,4vw,54px)}
 :is(#skins,#community,#ranking) .social-bar{margin-bottom:20px}
 :is(#skins,#community,#ranking) select,#filter-skins{font:18px Barlow;background:#222227;color:#fff;border:1px solid #414147;padding:10px 14px;max-width:100%;border-radius:0}
@@ -33,7 +38,8 @@ main.wrap{grid-template-columns:minmax(0,1fr)}
 .tag{color:#93e5c4;font-size:13px}
 #members{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
 #members .member{display:grid;grid-template-columns:50px minmax(0,1fr);align-items:center;gap:4px 14px;clip-path:none;width:100%;padding:20px;text-align:left;text-transform:none;border:1px solid #35353d}
-.member i{grid-row:span 2;display:grid;place-items:center;background:#771626;width:50px;height:50px;border-radius:50%;font:21px Anton}
+.member i{grid-row:span 2;display:grid;place-items:center;background:#771626;width:50px;height:50px;border-radius:50%;font:21px Anton;position:relative;overflow:hidden;font-style:normal}
+.member i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .member strong{overflow-wrap:anywhere;font:22px Barlow}
 .member small{font:15px Barlow;color:#c0c1cb}
 #members .member:hover{border-color:#d74150}
@@ -60,3 +66,19 @@ html:lang(es) #friends:not(:empty):before{content:'Siguiendo'}
  #game-board :is(td,th){padding:6px 3px;font-size:13px;overflow-wrap:anywhere}
  #game-board td button{padding:5px;font-size:14px;overflow-wrap:anywhere}
 }
+
+.lead{font-size:16px;color:#b9b9c0;margin:-6px 0 22px;max-width:70ch}
+.share-row small{font:16px Barlow;color:#b9bac2}
+.share-row small.ok{color:#93e5c4}
+.publish .social-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.publish .social-bar h3{margin:0}
+#my-skins{font:17px Barlow;padding:10px 22px}
+.profile-head{display:flex;align-items:center;gap:16px}
+#profile-avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #fff;flex:none;max-width:none}
+#account-avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;margin:-4px 0}
+#account-avatar:not([hidden])+svg{display:none}
+.teaser{font:15px Barlow;letter-spacing:.04em;text-transform:uppercase;color:#8f8f96;margin:26px 0 0;padding-left:12px;border-left:2px solid #5a1a22;max-width:34em}
+.teaser b{color:#d8d8dc;font-weight:400}
+nav .game-links:before{content:'Play';display:flex;align-items:center;padding:0 14px 0 4px;font:14px Barlow;letter-spacing:.12em;text-transform:uppercase;color:#7d7d84}
+html:lang(es) nav .game-links:before{content:'Jugar'}
+@media(max-width:760px){nav .game-links:before{display:none}}

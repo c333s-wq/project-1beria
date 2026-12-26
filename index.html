@@ -15,14 +15,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Project 1beria","url":"https://c333s-wq.github.io/project-1beria/","description":"Play Combat Online, Combat Online 2, Combat Reloaded and Combat Reloaded 2 in your browser on Project 1beria."}</script>
 <link rel="icon" href="logo.png">
-<link rel="stylesheet" href="menu.css?v=11">
-<script defer src="menu.js?v=6"></script>
-<script defer src="replay.js"></script>
+<link rel="stylesheet" href="menu.css?v=12">
+<script defer src="menu.js?v=7"></script>
+<script defer src="replay.js?v=2"></script>
 <script defer src="nostr.js"></script>
-<script defer src="stats.js?v=6"></script>
-<script defer src="puup-window.js?v=11"></script>
-<link rel="stylesheet" href="social.css?v=1">
-<script defer src="social.js?v=4"></script>
+<script defer src="stats.js?v=7"></script>
+<script defer src="puup-window.js?v=12"></script>
+<link rel="stylesheet" href="social.css?v=2">
+<script defer src="social.js?v=5"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -32,19 +32,17 @@
 <header><div class="wrap row">
 <a href="#inicio" class="brand"><i></i>Project <b>1beria</b></a>
 <select id="language" aria-label="Language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select>
-<button id="account" class="button red" aria-controls="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 6 0 0 1 16 0v3"/></svg><span data-es="Perfil">Profile</span></button>
+<button id="account" class="button red" aria-controls="perfil"><img id="account-avatar" alt="" hidden referrerpolicy="no-referrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 6 0 0 1 16 0v3"/></svg><span data-es="Perfil">Profile</span></button>
 <a class="button" href="https://discord.gg/7jyukYGaV" target="_blank" rel="noopener"><svg><use href="#discord"/></svg>Discord<svg><use href="#arrow"/></svg></a>
 </div></header>
 <nav><div class="wrap" role="tablist" aria-label="Main menu">
 <a role="tab" href="#inicio"><span data-es="Inicio">Home</span></a>
-<a role="tab" href="#community"><span data-es="Comunidad">Community</span></a>
-<a role="tab" href="#skins">Skins</a>
+<a role="tab" href="#community"><span data-es="Jugadores">Players</span></a>
 <a role="tab" href="#replays">Replays</a>
-<a role="tab" href="#ranking">Ranking</a>
 <a role="tab" href="#maps"><span data-es="Mapas">Maps</span></a>
-<a role="tab" href="#media"><span data-es="Galería">Media</span></a>
-<a role="tab" href="#proyecto"><span data-es="El proyecto">The project</span></a>
-</div><div class="wrap game-links" role="tablist" aria-label="Games"><a role="tab" href="#combat-online">Combat Online</a>
+<a role="tab" href="#media"><span data-es="Galería">Screenshots</span></a>
+<a role="tab" href="#proyecto"><span data-es="El proyecto">About</span></a>
+</div><div class="wrap game-links" role="tablist" aria-label="Play"><a role="tab" href="#combat-online">Combat Online</a>
 <a role="tab" href="#combat-online-2">Combat Online 2</a>
 <a role="tab" href="#combat-reloaded">Combat Reloaded</a>
 <a role="tab" href="#combat-online-16">Combat Online 1.6</a>
@@ -52,29 +50,22 @@
 <div class="wrap" id="account-notice" role="status" hidden></div>
 <main class="wrap">
 <section class="story" id="community" hidden>
-<div class="social-bar"><h2 data-es="Comunidad">Community</h2><button class="red" id="find-member" data-es="Buscar jugador">Find a player</button></div>
+<div class="social-bar"><h2 data-es="Jugadores">Players</h2><button class="red" id="find-member" data-es="Buscar jugador">Find a player</button></div>
+<p class="lead" data-es="Jugadores que han vinculado su cuenta de Combat Online. Su perfil se publica solo al iniciar sesión. Pulsa en uno para ver sus estadísticas y skins.">Players who linked their Combat Online account. Profiles publish on their own when you sign in. Select a player to see their stats and skins.</p>
 <div id="friends"></div>
-<div class="social-bar"><h3 data-es="Jugadores destacados">Featured players</h3><select aria-label="Community game" id="member-game"><option value="co">Combat Online</option><option value="co2">Combat Online 2</option><option value="cr">Combat Reloaded</option><option value="cr2">Combat Reloaded 2</option></select></div>
+<div class="social-bar"><h3 data-es="Por juego">By game</h3><select aria-label="Community game" id="member-game"><option value="co">Combat Online</option><option value="co2">Combat Online 2</option><option value="cr">Combat Reloaded</option><option value="cr2">Combat Reloaded 2</option></select></div>
 <div id="members"></div><p id="members-info" role="status"></p>
 </section>
 <section class="story" id="replays" hidden></section>
-<section class="story" id="skins" hidden>
-<div class="social-bar"><h2>Skins</h2><select id="skin-game" aria-label="Game"><option value="cr">Combat Reloaded</option><option value="cr2">Combat Reloaded 2</option><option value="co2">Combat Online 2</option><option value="co">Combat Online / 1.6</option></select></div>
-<div class="armory"><div class="stage">
-<div class="view-label"><span id="skin-ref"></span><button id="reset-camera" data-es="Restablecer vista">Reset view</button></div>
-<div id="model"></div><p role="status" id="load-status"></p>
-<div class="view-footer"><h3 id="skin-name"></h3><span data-es="Arrastra para girar &middot; Rueda para acercar">Drag to rotate &middot; Scroll to zoom</span></div></div>
-<div class="shelf"><div class="filters"><button id="all-skins" data-es="Todas">All</button><button id="mine" data-es="Mis skins">My skins</button></div><input id="filter-skins" type="search" placeholder="Search skins" data-placeholder-es="Buscar skins" aria-label="Filter skins">
-<button id="visitor-exit" hidden data-es="Volver al cat&aacute;logo">Back to catalog</button><p id="skin-total"></p><div id="stock"></div></div></div>
-</section>
+
 <section id="perfil" aria-labelledby="account-name" hidden>
 <div class="account-banner"><img hidden id="portrait" alt="" referrerpolicy="no-referrer">
 <span data-es="Mi perfil · Combat Online">My profile · Combat Online</span>
 <h2 id="account-name" tabindex="-1"></h2>
 <div id="account-meta"></div>
 </div>
-<div id="synced"></div><div class="publish"><h3 data-es="Perfil p&uacute;blico por juego">Public profile by game</h3>
-<p data-es="Publica tu alias, ID, pa&iacute;s, XP, bajas y muertes en el ranking de 1beria. Actualiza la ficha para reflejar tu progreso. Compartir skins incluye las de Combat Online.">Publish your name, ID, country, XP, kills and deaths on the 1beria leaderboard. Update this snapshot to show your latest progress. Sharing skins includes Combat Online items.</p>
+<div id="synced"></div><div class="publish"><div class="social-bar"><h3 data-es="Tu perfil p&uacute;blico">Your public profile</h3><button class="red" id="my-skins" data-es="Ver mis skins">View my skins</button></div>
+<p data-es="Tu alias, foto de PUUP, pa&iacute;s, XP, bajas, muertes y skins aparecen en Jugadores. Se actualiza solo cada vez que abres la web con la sesi&oacute;n iniciada.">Your name, PUUP picture, country, XP, kills, deaths and skins appear in Players. It updates on its own whenever you open the site signed in.</p>
 <div id="sharing"></div></div>
 <div class="social-bar"><h3 data-es="Siguiendo">Following</h3><button class="more" id="discover" data-es="Buscar jugadores">Find players</button></div>
 <div id="following"></div>
@@ -93,7 +84,6 @@
 </dl><p class="note" role="status" id="account-result"></p></div>
 <div><h3>Combat Online 1.6</h3>
 <p class="note" role="status" id="hunter-result"></p>
-<button class="more" id="account-ranking"><span data-es="Ver en el ranking">Show in ranking</span></button>
 </div></div>
 <div class="actions account-actions">
 <button id="refresh-account" class="red"><span data-es="Actualizar">Refresh</span></button>
@@ -107,6 +97,7 @@
 <div class="actions"><a class="button red" href="#combat-online"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 2 22 12 5 22Z"/></svg><span data-es="Jugar ahora">Play now</span></a>
 <button type="button" class="button" hidden data-puup><span data-es="Iniciar sesión">Sign in</span></button>
 <a href="#proyecto" class="button" id="project-fallback"><span data-es="El proyecto">The project</span></a></div>
+<p class="teaser"><b>Combat Online 3</b> <span data-es="· en desarrollo. Hecho desde cero para el navegador, con el espíritu de siempre. Pronto más.">· in development. Built from scratch for the browser, same spirit as the originals. More soon.</span></p>
 </div><div class="emblem" aria-hidden="true"></div>
 </section>
 <section id="combat-online" class="game" hidden>
@@ -158,30 +149,9 @@
 <p><span data-es="Los mapas de la comunidad y los datos de las cuentas se guardaban en los servidores de NadGames. Con el cierre perdimos el acceso a esos datos. Es el principal obstáculo para recuperar los juegos tal y como los recordamos.">NadGames stored community maps and player accounts on its servers. When the servers shut down, we lost access to that data. Getting it back is the biggest challenge in restoring the games as we remember them.</span></p>
 <p><span data-es="Estamos esperando a que el desarrollador original pueda facilitarnos esos datos. Mientras tanto, ya puedes jugar a Combat Online desde cero.">We’re waiting for the original developer to share the data with us. In the meantime, you can start fresh in Combat Online.</span></p></div>
 <div><h3><span data-es="Equipo">Team</span></h3><p><span data-es="DeadDev y Tornike desarrollan Project 1beria con el apoyo de la comunidad.">DeadDev and Tornike develop Project 1beria with help from the community.</span></p></div></section>
-<section id="ranking" hidden><div class="social-bar"><h2>Ranking</h2><select id="board-game" aria-label="Ranking"><option value="co">Combat Online</option><option value="co2">Combat Online 2</option><option value="cr">Combat Reloaded</option><option value="cr2">Combat Reloaded 2</option></select></div>
-<div id="game-board" hidden><p data-es="Clasificaci&oacute;n por XP de jugadores que han publicado sus datos de PUUP desde Perfil.">Ranked by XP among players who published their PUUP stats from Profile.</p><table><thead><tr><th>#</th><th data-es="Jugador">Player</th><th>XP</th><th data-es="Bajas">Kills</th><th data-es="Muertes">Deaths</th></tr></thead><tbody id="results"></tbody></table><p id="board-state" role="status"></p><button id="next-page" data-es="Ver m&aacute;s">Show more</button></div><div id="network" hidden><h3 data-es="Siguiendo">Following</h3><div id="network-list"></div></div>
-<div class="boards">
-<div class="board">
-<h3><span data-es="Combat Online &middot; PUUP">Combat Online &middot; PUUP</span></h3>
-<p class="note"><span data-es="Ranking de 1beria. Pulsa un jugador para ver su perfil público.">1beria leaderboard. Select a player to view their public profile.</span></p>
-<form class="search" id="player-search" role="search"><label class="sr" for="player-name"><span data-es="Buscar jugador">Find a player</span></label>
-<input id="player-name" name="name" type="search" autocomplete="off" maxlength="40" placeholder="Find a player" data-placeholder-es="Buscar jugador">
-<button type="submit"><span data-es="Buscar">Search</span></button></form>
-<table><thead><tr><th>#</th><th><span data-es="Jugador">Player</span></th><th><span data-es="País">Country</span></th><th><span data-es="Puntos">Points</span></th></tr></thead><tbody id="players"></tbody></table>
-<p class="status" id="players-status" aria-live="polite"></p>
-<button type="button" class="more" id="players-more"><span data-es="Ver más">Show more</span></button>
-</div>
-<div class="board">
-<h3><span data-es="Cazadores de zombis">Zombie hunters</span></h3>
-<p class="note"><span data-es="Zombis eliminados en Combat Online 1.6 por jugadores con la sesión iniciada.">Zombies killed in Combat Online 1.6 by players who are logged in.</span></p>
-<form class="search" id="zombie-search" role="search"><label class="sr" for="zombie-name"><span data-es="Buscar jugador">Find a player</span></label>
-<input id="zombie-name" name="name" type="search" autocomplete="off" maxlength="40" placeholder="Find a player" data-placeholder-es="Buscar jugador">
-<button type="submit"><span data-es="Buscar">Search</span></button></form>
-<table><thead><tr><th>#</th><th><span data-es="Jugador">Player</span></th><th><span data-es="Zombis">Zombies</span></th></tr></thead><tbody id="zombies"></tbody></table>
-<p class="status" id="zombies-status" aria-live="polite"></p>
-</div>
-</div></section>
+
 <section id="maps" hidden><h2><span data-es="Mapas">Maps</span></h2>
+<p class="lead" data-es="Busca entre los mapas de la comunidad de Combat Online o los de Counter-Strike 1.6 de Combat Online 1.6.">Browse community maps from Combat Online, or the Counter-Strike 1.6 maps playable in Combat Online 1.6.</p>
 <form class="search wide" id="map-search" role="search">
 <label class="sr" for="map-name"><span data-es="Buscar mapa">Find a map</span></label>
 <input id="map-name" name="name" type="search" autocomplete="off" maxlength="60" placeholder="Map name" data-placeholder-es="Nombre del mapa">
@@ -193,7 +163,7 @@
 <p class="status" id="maps-status" aria-live="polite"></p>
 <button type="button" class="more" id="maps-more"><span data-es="Ver más">Show more</span></button>
 </section>
-<section id="media" hidden><h2><span data-es="Galería">Media</span></h2>
+<section id="media" hidden><h2><span data-es="Galería">Screenshots</span></h2>
 <div class="gallery"><button type="button"><img loading="lazy" src="czech-village.jpg" alt=""><span>Combat Online<small>Czech Village</small></span></button>
 <button type="button"><img loading="lazy" src="combat-maps.jpg" alt=""><span>Combat Online<small><span data-es="Catálogo de mapas">Map browser</span></small></span></button>
 <button type="button"><img loading="lazy" src="combat-servers.jpg" alt=""><span>Combat Online<small><span data-es="Selección de servidor">Server selection</span></small></span></button>
@@ -201,11 +171,20 @@
 <button type="button"><img loading="lazy" src="mod-maps.jpg" alt=""><span>Combat Online 1.6<small><span data-es="Catálogo de mapas">Map browser</span></small></span></button>
 <button type="button"><img loading="lazy" src="mod-servers.jpg" alt=""><span>Combat Online 1.6<small><span data-es="Selección de servidor">Server selection</span></small></span></button></div></section>
 </main>
+<dialog id="skins" aria-labelledby="skins-title">
+<div class="social-bar"><h2 id="skins-title">Skins</h2><select id="skin-game" aria-label="Game"><option value="cr">Combat Reloaded</option><option value="cr2">Combat Reloaded 2</option><option value="co2">Combat Online 2</option><option value="co">Combat Online / 1.6</option></select><button id="skins-close"><span data-es="Cerrar">Close</span> ×</button></div>
+<div class="armory"><div class="stage">
+<div class="view-label"><span id="skin-ref"></span><button id="reset-camera" data-es="Restablecer vista">Reset view</button></div>
+<div id="model"></div><p role="status" id="load-status"></p>
+<div class="view-footer"><h3 id="skin-name"></h3><span data-es="Arrastra para girar &middot; Rueda para acercar">Drag to rotate &middot; Scroll to zoom</span></div></div>
+<div class="shelf"><div class="filters"><button id="all-skins" data-es="Todas">All</button><button id="mine" data-es="Mis skins">My skins</button></div><input id="filter-skins" type="search" placeholder="Search skins" data-placeholder-es="Buscar skins" aria-label="Filter skins">
+<button id="visitor-exit" hidden data-es="Volver al cat&aacute;logo">Back to catalog</button><p id="skin-total"></p><div id="stock"></div></div></div>
+</dialog>
 <dialog aria-labelledby="caption"><img alt=""><div class="row"><strong id="caption"></strong><button><span data-es="Cerrar">Close</span></button></div></dialog>
 <dialog id="profile" aria-labelledby="profile-title">
 <div class="row"><strong>COMBAT ONLINE &nbsp; / &nbsp; 1BERIA</strong><button id="profile-close"><span data-es="Cerrar">Close</span> ×</button></div>
 <div class="profile-body">
-<h2 id="profile-title"></h2>
+<div class="profile-head"><img id="profile-avatar" alt="" hidden referrerpolicy="no-referrer"><h2 id="profile-title"></h2></div>
 <p class="note" id="profile-status" role="status"></p>
 <div id="social-actions" hidden><button class="button red" id="follow"></button><a id="share-player" class="button" data-es="Enlace al perfil">Profile link</a></div>
 <div id="shared-items"></div><dl id="profile-stats" hidden></dl>
@@ -219,7 +198,6 @@
 <input id="profile-name" type="search" maxlength="40" required autocomplete="off" placeholder="1beria nickname" data-placeholder-es="Alias en 1beria">
 <button><span data-es="Buscar">Search</span></button>
 </form>
-<button id="profile-ranking" class="more"><span data-es="Ver resultados en el ranking">View ranking results</span></button>
 </div></dialog>
 <footer><div class="wrap row"><span>Project 1beria &nbsp; / &nbsp; DeadDev &amp; Tornike</span><a href="https://nadgames.com/" target="_blank" rel="noopener"><span data-es="En memoria de NadGames · 2013 – 2026">In memory of NadGames · 2013 – 2026</span></a></div></footer>
 <dialog id="connect"><div class="row"><strong>PROJECT 1BERIA / PUUP</strong><button id="cancel-auth" aria-label="Close">&times;</button></div>

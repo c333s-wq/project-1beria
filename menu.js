@@ -74,7 +74,7 @@ language.onchange=()=>{
   translate(language.value);
   try{localStorage.setItem('language',language.value)}catch{}
 };
-const viewer=document.querySelector('dialog');
+const viewer=document.querySelector('dialog[aria-labelledby=caption]');
 document.querySelectorAll('.gallery button').forEach(button=>{
   button.onclick=()=>{
     const image=viewer.querySelector('img');

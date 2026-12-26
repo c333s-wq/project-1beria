@@ -44,7 +44,7 @@
     status('#total-hunter', zombie ? '#' + zombie.rank : '—')
     const loading = say('Updating…', 'Actualizando…')
     status('#account-result', state === 'pending' ? loading : state === 'failed'
-      ? say('Ranking unavailable.', 'Ranking no disponible.')
+      ? say('Stats unavailable.', 'Estad\u00edsticas no disponibles.')
       : player ? '' : say('No unique public record for this nickname.', 'No hay un registro público único con este alias.'))
     status('#hunter-result', zombieState === 'pending' ? loading : zombieState === 'failed'
       ? say('Zombie ranking unavailable.', 'Ranking zombi no disponible.')
@@ -207,13 +207,15 @@
   function draw(){
     const area=$('#synced')
     area.replaceChildren()
-    const img=$('#portrait')
-    img.hidden=true
+    const img=$('#portrait'), mini=$('#account-avatar')
+    img.hidden=mini.hidden=true
     if(identity){
       if(/^https:\/\//.test(identity.avatar||'')){
-        img.onerror=()=>img.hidden=true
-        img.src=identity.avatar
-        img.hidden=false
+        for(const el of [img,mini]){
+          el.onerror=()=>el.hidden=true
+          el.src=identity.avatar
+          el.hidden=false
+        }
       }
       const co=identity.co||{}
       const info=node('div','')
@@ -276,10 +278,8 @@
     const names=following()
     $('#friends').replaceChildren(...names.map(name=>button(name,()=>lookup(name))))
     window.dispatchEvent(new Event('iberia-follow'))
-    $('#network').hidden=!names.length
-    $('#network-list').replaceChildren(...names.map(name=>button(name,()=>lookup(name))))
     $('#following').replaceChildren(...names.map(name=>button(name,()=>lookup(name))))
-    if(!names.length)$('#following').append(node('span',say('Follow a player from the ranking.','Sigue a un jugador desde el ranking.')))
+    if(!names.length)$('#following').append(node('span',say('Follow players from the Players tab.','Sigue a jugadores desde la pesta\u00f1a Jugadores.')))
   }
   function lookup(name){
     if(!profile.open)profile.showModal()
@@ -293,7 +293,7 @@
     if(!row)return
     const name=row[4], names=following(), active=names.includes(name)
     status('#follow',active?say('Unfollow','Dejar de seguir'):say('Follow','Seguir'))
-    $('#share-player').href=location.pathname+'?player='+encodeURIComponent(name)+'#ranking'
+    $('#share-player').href=location.pathname+'?player='+encodeURIComponent(name)+'#community'
     $('#follow').onclick=async()=>{
       const next=active?names.filter(n=>n!==name):[name,...names].slice(0,100)
       $('#follow').disabled=true
@@ -314,9 +314,9 @@
       if(!games.includes(g)||!sessions.get(g)?.me)throw Error('account')
       const session=sessions.get(g)
       const res=await fetch('https://iberia-community.project1beria-games.workers.dev/'+g+'?skins='+(share?'1':'0'),{
-        method:remove?'DELETE':'POST',headers:{Authorization:'Bearer '+session.token},credentials:'omit',redirect:'error'
+        method:remove?'DELETE':'POST',headers:{Authorization:'Bearer '+session.token},credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)
       })
-      if(!res.ok)throw Error('publish')
+      if(!res.ok)throw Object.assign(Error('publish'),{status:res.status})
     }
   }
   const linkName=new URLSearchParams(location.search).get('player')
@@ -360,12 +360,6 @@
   $('[data-puup]').onclick=()=>launch()
   $('#refresh-account').onclick=reload
   $('#forget-account').onclick=logout
-  $('#account-ranking').onclick=()=>{
-    $('#player-name').value=$('#zombie-name').value=players.search=page.dataset.player
-    $('#tab-ranking').click()
-    if(started.ranking)loadPlayers(true)
-    showHunters()
-  }
   $('#language').addEventListener('change',()=>{if(page.dataset.player)render();draw();window.renderSocial(selectedPlayer)})
   addEventListener('hashchange',()=>{if(!page.hidden)reload()})
   addEventListener('storage',e=>{
