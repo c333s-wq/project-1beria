@@ -149,6 +149,30 @@
      status('#members-info',rows.length?'':lang('No players here yet. Sign in from Profile to appear.','Todav\u00eda no hay jugadores. Inicia sesi\u00f3n desde Perfil para aparecer.'))
    }catch{status('#members-info',lang('Community unavailable','Comunidad no disponible'))}
  }
+ async function board(reset){
+   const g=$('#board-game').value,n=++boardRequest
+   $('#ranking .boards').hidden=g!=='co'
+   $('#game-board').hidden=g==='co'
+   if(g==='co')return
+   const body=$('#results')
+   if(reset)body.replaceChildren()
+   $('#next-page').hidden=true
+   status('#board-state',lang('Loading...','Cargando...'))
+   try{
+     const rows=await communityRows(g,body.children.length)
+     if(n!==boardRequest)return
+     for(const p of rows){
+       const tr=node('tr','')
+       for(const value of [p.rank,p.name,p.xp,p.kills,p.deaths])cell(tr,value)
+       playerLink(tr,()=>profileFor(p))
+       body.append(tr)
+     }
+     status('#board-state',body.children.length?'':lang('No players here yet. Sign in from Profile to appear.','Todav\u00eda no hay jugadores. Inicia sesi\u00f3n desde Perfil para aparecer.'))
+     $('#next-page').hidden=rows.length!==7
+   }catch{status('#board-state',lang('Ranking unavailable','Ranking no disponible'))}
+ }
+ $('#board-game').onchange=()=>board(true)
+ $('#next-page').onclick=()=>board(false)
  $('#find-member').onclick=()=>$('#discover').click()
  $('#member-game').onchange=community
  // Profiles publish on their own: whenever a signed-in player's data loads, each linked game's
@@ -195,6 +219,7 @@
  function tab(){
    if(skinBox.open)skins()
    if(!$('#community').hidden)community()
+   if(!$('#ranking').hidden)board(true)
    if(!$('#perfil').hidden)sharing()
  }
  addEventListener('iberia-tab',tab)

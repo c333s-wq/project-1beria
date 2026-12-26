@@ -18,10 +18,10 @@
 <link rel="stylesheet" href="menu.css?v=12">
 <script defer src="menu.js?v=7"></script>
 <script defer src="nostr.js"></script>
-<script defer src="stats.js?v=7"></script>
-<script defer src="puup-window.js?v=12"></script>
+<script defer src="stats.js?v=8"></script>
+<script defer src="puup-window.js?v=13"></script>
 <link rel="stylesheet" href="social.css?v=2">
-<script defer src="social.js?v=5"></script>
+<script defer src="social.js?v=6"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -37,6 +37,7 @@
 <nav><div class="wrap" role="tablist" aria-label="Main menu">
 <a role="tab" href="#inicio"><span data-es="Inicio">Home</span></a>
 <a role="tab" href="#community"><span data-es="Jugadores">Players</span></a>
+<a role="tab" href="#ranking">Ranking</a>
 <a role="tab" href="#maps"><span data-es="Mapas">Maps</span></a>
 <a role="tab" href="#media"><span data-es="Galería">Screenshots</span></a>
 <a role="tab" href="#proyecto"><span data-es="El proyecto">About</span></a>
@@ -144,6 +145,29 @@ for(const f of document.querySelectorAll('#combat-reloaded iframe,#combat-reload
 <p><span data-es="Estamos esperando a que el desarrollador original pueda facilitarnos esos datos. Mientras tanto, ya puedes jugar a Combat Online desde cero.">We’re waiting for the original developer to share the data with us. In the meantime, you can start fresh in Combat Online.</span></p></div>
 <div><h3><span data-es="Equipo">Team</span></h3><p><span data-es="DeadDev y Tornike desarrollan Project 1beria con el apoyo de la comunidad.">DeadDev and Tornike develop Project 1beria with help from the community.</span></p></div></section>
 
+<section id="ranking" hidden><div class="social-bar"><h2>Ranking</h2><select id="board-game" aria-label="Ranking"><option value="co">Combat Online</option><option value="co2">Combat Online 2</option><option value="cr">Combat Reloaded</option><option value="cr2">Combat Reloaded 2</option></select></div>
+<div id="game-board" hidden><p data-es="Clasificaci&oacute;n por XP de los jugadores que han vinculado su cuenta de PUUP.">Ranked by XP among players who linked their PUUP account.</p><table><thead><tr><th>#</th><th data-es="Jugador">Player</th><th>XP</th><th data-es="Bajas">Kills</th><th data-es="Muertes">Deaths</th></tr></thead><tbody id="results"></tbody></table><p id="board-state" role="status"></p><button id="next-page" data-es="Ver m&aacute;s">Show more</button></div>
+<div class="boards">
+<div class="board">
+<h3><span data-es="Combat Online &middot; PUUP">Combat Online &middot; PUUP</span></h3>
+<p class="note"><span data-es="Ranking de 1beria. Pulsa un jugador para ver su perfil público.">1beria leaderboard. Select a player to view their public profile.</span></p>
+<form class="search" id="player-search" role="search"><label class="sr" for="player-name"><span data-es="Buscar jugador">Find a player</span></label>
+<input id="player-name" name="name" type="search" autocomplete="off" maxlength="40" placeholder="Find a player" data-placeholder-es="Buscar jugador">
+<button type="submit"><span data-es="Buscar">Search</span></button></form>
+<table><thead><tr><th>#</th><th><span data-es="Jugador">Player</span></th><th><span data-es="País">Country</span></th><th><span data-es="Puntos">Points</span></th></tr></thead><tbody id="players"></tbody></table>
+<p class="status" id="players-status" aria-live="polite"></p>
+<button type="button" class="more" id="players-more"><span data-es="Ver más">Show more</span></button>
+</div>
+<div class="board">
+<h3><span data-es="Cazadores de zombis">Zombie hunters</span></h3>
+<p class="note"><span data-es="Zombis eliminados en Combat Online 1.6 por jugadores con la sesión iniciada.">Zombies killed in Combat Online 1.6 by players who are logged in.</span></p>
+<form class="search" id="zombie-search" role="search"><label class="sr" for="zombie-name"><span data-es="Buscar jugador">Find a player</span></label>
+<input id="zombie-name" name="name" type="search" autocomplete="off" maxlength="40" placeholder="Find a player" data-placeholder-es="Buscar jugador">
+<button type="submit"><span data-es="Buscar">Search</span></button></form>
+<table><thead><tr><th>#</th><th><span data-es="Jugador">Player</span></th><th><span data-es="Zombis">Zombies</span></th></tr></thead><tbody id="zombies"></tbody></table>
+<p class="status" id="zombies-status" aria-live="polite"></p>
+</div>
+</div></section>
 <section id="maps" hidden><h2><span data-es="Mapas">Maps</span></h2>
 <p class="lead" data-es="Busca entre los mapas de la comunidad de Combat Online o los de Counter-Strike 1.6 de Combat Online 1.6.">Browse community maps from Combat Online, or the Counter-Strike 1.6 maps playable in Combat Online 1.6.</p>
 <form class="search wide" id="map-search" role="search">

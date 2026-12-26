@@ -1,6 +1,5 @@
 // Ranking and Maps tabs.
-//  (The ranking tables were removed; the server ranking is still used to find players by name.)
-//  - Player search: the Combat Online server's ranking
+//  - Top players and the player search: the Combat Online server's ranking
 //    (play.puup.si bl_Ranking.php: rank|id|role|country|name|points|flag, 7 a page).
 //  - Zombie hunters: notes the Combat Online 1.6 game publishes on public Nostr relays when a
 //    logged-in player kills zombies (kind 30078, tag co-zombie-kills, {name, kills}); one per
@@ -127,6 +126,39 @@ $('#profile-find').onsubmit = async event => {
     if (request === profileRequest) renderPlayer(null, say('1beria is unavailable.', '1beria no está disponible.'))
   }
 }
+const players = {offset: 0, search: '', busy: false, request: 0}
+async function loadPlayers(reset) {
+  if (players.busy && !reset) return
+  const request = ++players.request
+  players.busy = true
+  $('#players-more').hidden = true
+  if (reset) { players.offset = 0; $('#players').replaceChildren() }
+  status('#players-status', say('Loading…', 'Cargando…'))
+  try {
+    const list = await ranking(players.search, players.offset)
+    if (request !== players.request) return
+    for (const r of list) {
+      const tr = document.createElement('tr')
+      cell(tr, r[0], 'rank'); cell(tr, r[4], 'name'); cell(tr, (r[3] || r[6] || '').toUpperCase(), 'flag'); cell(tr, r[5], 'num')
+      playerLink(tr, () => openProfile(r))
+      $('#players').append(tr)
+    }
+    players.offset += list.length
+    $('#players-more').hidden = list.length < 7
+    status('#players-status', !players.offset ? say('No players found.', 'No se ha encontrado ningún jugador.') : '')
+  } catch {
+    if (request !== players.request) return
+    $('#players-more').hidden = false
+    status('#players-status', say('The ranking could not be loaded. Try again later.', 'No se ha podido cargar el ranking. Inténtalo más tarde.'))
+  }
+  players.busy = false
+}
+$('#players-more').onclick = () => loadPlayers(false)
+$('#player-search').onsubmit = event => {
+  event.preventDefault()
+  players.search = $('#player-name').value.trim()
+  loadPlayers(true)
+}
 // Zombie hunters, from the relays: each relay's notes, checked, the newest of each player and
 // browser, then each name's browsers added up.
 let hunters = null
@@ -152,6 +184,7 @@ function readRelay(url, seen) {
 }
 let hunterRequest
 function loadHunters() {
+  status('#zombies-status', say('Loading…', 'Cargando…'))
   if (!hunterRequest) hunterRequest = fetchHunters().finally(() => { hunterRequest = null })
   return hunterRequest
 }
@@ -173,7 +206,24 @@ async function fetchHunters() {
   }
   hunters = [...totals.values()].sort((a, b) => b.kills - a.kills).map((entry, i) => ({...entry, rank: i + 1}))
   if (profile.open && selectedPlayer) showHunterStats(matchingHunter(selectedPlayer[4]))
+  showHunters()
 }
+function showHunters() {
+  if (!hunters) return
+  const search = $('#zombie-name').value.trim().toLowerCase()
+  const list = (search ? hunters.filter(h => h.name.toLowerCase().includes(search)) : hunters).slice(0, 50)
+  $('#zombies').replaceChildren(...list.map(h => {
+    const tr = document.createElement('tr')
+    cell(tr, h.rank, 'rank'); cell(tr, h.name, 'name'); cell(tr, h.kills.toLocaleString(), 'num')
+    playerLink(tr, () => openProfile(null, h))
+    return tr
+  }))
+  status('#zombies-status', list.length ? '' : hunters.length ? say('No players found.', 'No se ha encontrado ningún jugador.')
+    : say('Nobody has hunted zombies yet. Log in and play a zombie map in Combat Online 1.6!',
+      'Aún nadie ha cazado zombis. ¡Inicia sesión y juega un mapa zombi en Combat Online 1.6!'))
+}
+$('#zombie-search').onsubmit = event => { event.preventDefault(); showHunters() }
+
 // Maps.
 const maps = {offset: 0, search: '', source: 'community', busy: false}
 let catalogue = null
@@ -251,14 +301,15 @@ function placeholders() {
     input.placeholder = spanish() ? input.dataset.placeholderEs : input.dataset.placeholderEn
   }
 }
-$('#language').addEventListener('change', () => { placeholders(); mapsNote() })
+$('#language').addEventListener('change', () => { placeholders(); mapsNote(); showHunters() })
 placeholders()
 mapsNote()
-let started = {maps: false}
+let started = {ranking: false, maps: false}
 function start() {
+  if (location.hash === '#ranking' && !started.ranking) { started.ranking = true; loadPlayers(true); loadHunters() }
   if (location.hash === '#maps' && !started.maps) { started.maps = true; loadMaps(true) }
 }
 addEventListener('hashchange', start)
 addEventListener('popstate', start)
-document.querySelectorAll('a[href="#maps"]').forEach(link => link.addEventListener('click', () => setTimeout(start)))
+document.querySelectorAll('a[href="#ranking"],a[href="#maps"]').forEach(link => link.addEventListener('click', () => setTimeout(start)))
 start()
