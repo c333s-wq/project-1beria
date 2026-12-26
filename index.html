@@ -43,6 +43,7 @@
 </div><div class="wrap game-links" role="tablist" aria-label="Play"><a role="tab" href="#combat-online">Combat Online</a>
 <a role="tab" href="#combat-online-2">Combat Online 2</a>
 <a role="tab" href="#combat-reloaded">Combat Reloaded</a>
+<a role="tab" href="#combat-reloaded-2">Combat Reloaded 2</a>
 <a role="tab" href="#combat-online-16">Combat Online 1.6</a>
 </div></nav>
 <div class="wrap" id="account-notice" role="status" hidden></div>
@@ -110,28 +111,24 @@
 <div class="row below"><span>Project 1beria &middot; v1.985c &middot; P2P</span><button type="button" class="full"><span data-es="Pantalla completa">Fullscreen</span></button></div>
 </section>
 <section id="combat-reloaded" class="game" hidden>
-<div class="row"><h2>Combat Reloaded</h2><select id="edition" class="button" aria-label="Game version"><option value="cr1">Combat Reloaded</option><option value="cr2">Combat Reloaded 2</option></select></div>
+<div class="row"><h2>Combat Reloaded</h2><span class="online"><span data-es="Disponible">Online</span></span></div>
 <div class="screen"><iframe title="Combat Reloaded" referrerpolicy="no-referrer-when-downgrade" allow="fullscreen; autoplay; gamepad" data-src="https://iberia-reloaded.project1beria-games.workers.dev/cr1/"></iframe></div>
-<div class="row below"><button type="button" class="full"><span data-es="Pantalla completa">Fullscreen</span></button></div>
+<div class="row below"><span>Project 1beria &middot; P2P</span><button type="button" class="full"><span data-es="Pantalla completa">Fullscreen</span></button></div>
+</section>
+<section id="combat-reloaded-2" class="game" hidden>
+<div class="row"><h2>Combat Reloaded 2</h2><span class="online"><span data-es="Disponible">Online</span></span></div>
+<div class="screen"><iframe title="Combat Reloaded 2" referrerpolicy="no-referrer-when-downgrade" allow="fullscreen; autoplay; gamepad" data-src="https://iberia-reloaded.project1beria-games.workers.dev/cr2/"></iframe></div>
+<div class="row below"><span>Project 1beria &middot; P2P</span><button type="button" class="full"><span data-es="Pantalla completa">Fullscreen</span></button></div>
+</section>
 <script>
-(()=>{
- const edition=document.getElementById('edition')
-
- const f=document.querySelector('#combat-reloaded iframe'), origin=new URL(f.dataset.src).origin
- edition.onchange=()=>{
-  f.title=edition.selectedOptions[0].text
-  f.src=f.dataset.src=origin+'/'+edition.value+'/'
- }
+for(const f of document.querySelectorAll('#combat-reloaded iframe,#combat-reloaded-2 iframe')){
+ const origin=new URL(f.dataset.src).origin
  window.addEventListener('message',e=>{
   if(e.origin!==origin||e.source!==f.contentWindow)return
-  if(e.data==='cr-check'&&/^\/project-1beria\/(index\.html)?$/.test(location.pathname)){
-   f.contentWindow.postMessage('cr-confirm',origin)
-   return
-  }
+  if(e.data==='cr-check'&&/^\/project-1beria\/(index\.html)?$/.test(location.pathname))f.contentWindow.postMessage('cr-confirm',origin)
  })
-})()
+}
 </script>
-</section>
 <section id="combat-online-16" class="game" hidden>
 <div class="row"><h2>Combat Online 1.6</h2><span class="online"><span data-es="Disponible">Online</span></span></div>
 <div class="screen"><iframe title="Combat Online 1.6" allow="fullscreen; autoplay; gamepad" allowfullscreen data-src="https://c333s-wq.github.io/co1.6/"></iframe></div>

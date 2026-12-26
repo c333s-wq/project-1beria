@@ -179,8 +179,8 @@
         if(id!==attempt)return
         dialog.close()
         draw()
-        const frame=$(g==='co2'?'#combat-online-2:not([hidden]) iframe':'#combat-reloaded:not([hidden]) iframe')
-        if(frame&&(g==='co2'||currentGame()===g))frame.src=frame.dataset.src
+        const frame=$(panels[g]+':not([hidden]) iframe')
+        if(frame)frame.src=frame.dataset.src
         else showAccount()
         return
       }
@@ -351,11 +351,11 @@
     if(publicStats&&page.dataset.player)refresh()
   }
   const gameOrigin='https://iberia-reloaded.project1beria-games.workers.dev'
-  const currentGame=()=>$('#edition').value==='cr2'?'cr2':'cr'
+  const panels={co2:'#combat-online-2',cr:'#combat-reloaded',cr2:'#combat-reloaded-2'}
   $('#account').onclick=async()=>{
     await ready
     if(page.dataset.player){showAccount();reload(false)}
-    else launch(location.hash==='#combat-reloaded'?currentGame():location.hash==='#combat-online-2'?'co2':null)
+    else launch(games.find(g=>panels[g]===location.hash))
   }
   $('[data-puup]').onclick=()=>launch()
   $('#refresh-account').onclick=reload
@@ -368,13 +368,15 @@
   addEventListener('message',async e=>{
     const co2Origin='https://iberia-co2.project1beria-games.workers.dev'
     const co2=e.origin===co2Origin
-    const f=$(co2?'#combat-online-2 iframe':'#combat-reloaded iframe')
-    if(!enabled||e.source!==f.contentWindow||e.origin!==(co2?co2Origin:gameOrigin)||f.src!==f.dataset.src)return
+    const g=games.find(k=>$(panels[k]+' iframe').contentWindow===e.source)
+    if(!enabled||!g||e.origin!==(g==='co2'?co2Origin:gameOrigin))return
+    const f=$(panels[g]+' iframe')
+    if(f.src!==f.dataset.src)return
     if(co2&&e.data==='cr-check'){
       f.contentWindow.postMessage('cr-confirm',co2Origin)
       return
     }
-    const g=co2?'co2':currentGame(),port=e.ports[0]
+    const port=e.ports[0]
     if(e.data?.type!=='iberia-account'||e.data.game!==g||!port)return
     await ready
     const session=sessions.get(g)
